@@ -13,6 +13,8 @@ any part of a stored connection string.
   is redirected. There is no option or variable that takes the connection string.
 - `--engine` defaults to `sqlserver`, the only accepted value in this feature.
 - Without `--writable` the connection is stored as read-only.
+- If the profile has no entries yet, it is created by this command. If it exists with different
+  casing, the existing casing is used.
 - If the name already exists in the profile (ignoring case): fails with exit code 1 and suggests
   `--replace`. With `--replace`, shows the existing connection's name, environment and read-only
   flag and asks `Replace? [y/N]`; `--yes` answers in advance.
@@ -36,6 +38,9 @@ clientA_old   -          -     -           invalid: not a valid definition
 
 - Shows the connection to delete and asks `Remove 1 connection? [y/N]`.
 - Unknown name: exit code 1, with the profile's existing connections.
+- Unknown profile: exit code 1, with the list of existing profiles.
+- Also removes an invalid entry whose connection name is valid. Entries with an invalid connection
+  name are removed with `profiles remove` or `purge`.
 
 ### `dbrouter profiles list`
 

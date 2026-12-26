@@ -7,7 +7,9 @@ Feature: [spec.md](./spec.md) · Plan: [plan.md](./plan.md)
 Used for profiles, connections and environments.
 
 - Allowed characters: `A-Z`, `a-z`, `0-9`, `_`, `-`. Length 1 to 64.
-- Compared ignoring case; the casing typed at creation is kept for display.
+- Compared ignoring case; the casing typed at creation is kept for display. When a connection is
+  added to an existing profile with different casing, the profile's existing casing is used
+  (FR-019).
 - Invalid names are rejected before anything is read or written (FR-005).
 
 ## Profile
@@ -62,8 +64,9 @@ An entry under `DBRouter:` is **valid** when all of these hold; otherwise it is 
    newer version").
 3. Its engine is known and its connection string passes that engine's validation.
 
-Invalid entries are listed (FR-016) with the reason, never with their content, and can be removed
-by `connections remove`, `profiles remove` and `purge`. Entries whose target name does not have a
+Invalid entries are listed (FR-016) with the reason, never with their content. They can be removed
+by `profiles remove` and `purge`, and by `connections remove` when their connection name is a valid
+name. Entries whose target name does not have a
 valid profile part are shown under a `(malformed)` group in `profiles list` and are removed by
 `purge`.
 

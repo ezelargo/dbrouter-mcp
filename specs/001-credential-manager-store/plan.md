@@ -35,7 +35,7 @@ store and fake console; Windows-only integration tests under the `DBRouterTest:`
 **Performance Goals**: list commands under 2 seconds with 100 stored connections (SC-004)
 
 **Constraints**: serialized definition at most 2,560 bytes; secrets never in output, history,
-arguments, environment variables or files; no third-party code touches secrets
+arguments, environment variables or files; only project code and Microsoft libraries (.NET and `Microsoft.Data.SqlClient`) handle secrets
 
 **Scale/Scope**: about 70 connections across about a dozen profiles on one machine
 

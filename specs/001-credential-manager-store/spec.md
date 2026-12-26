@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-23
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Feature 001: Windows Credential Manager connection store with profiles and a
 management CLI. Storing, listing and removing database connection definitions in Windows Credential
@@ -118,10 +118,11 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
   writes nothing.
 - An entry under `DBRouter:` was created or edited outside the tool and its content cannot be
   read as a valid definition: listing shows it as invalid (without showing its content), and it can
-  still be removed with the normal remove, profile remove and purge commands.
+  still be removed as described in FR-016.
 - The hidden prompt is cancelled (for example with Ctrl+C): nothing is written.
-- A command that needs a profile is run for a profile that does not exist: the command says so and
-  lists the existing profiles.
+- A command that reads or removes a profile is run for a profile that does not exist: the command
+  says so and lists the existing profiles. Adding a connection is the exception: it creates the
+  profile when the profile has no entries yet.
 - Windows Credential Manager is not available (for example the tool runs on another operating
   system): the command fails with a clear message and changes nothing.
 - A destructive command runs without an interactive terminal: it does not proceed unless the
@@ -137,8 +138,8 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
 - **FR-003**: Each entry's secret content MUST be a versioned definition holding: format version,
   engine (only `sqlserver` in this feature), environment, read-only flag and connection string.
 - **FR-004**: Each entry MUST carry the comment "Managed by DB Router MCP".
-- **FR-005**: Profile and connection names MUST contain only letters, digits, `_` and `-`, and MUST
-  be unique within their scope ignoring case.
+- **FR-005**: Profile and connection names MUST be 1 to 64 characters long, MUST contain only
+  letters, digits, `_` and `-`, and MUST be unique within their scope ignoring case.
 - **FR-006**: `connections add <name>` MUST ask for the connection string at a prompt that does not
   echo it, and MUST NOT accept the connection string as a command argument, option or environment
   variable.
@@ -166,11 +167,17 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
 - **FR-015**: No command MUST print, log or include in an error message any part of a stored
   connection string.
 - **FR-016**: Entries under `DBRouter:` that cannot be read as a valid definition MUST be listed as
-  invalid and MUST be removable by the remove, profile remove and purge commands.
+  invalid. They MUST be removable by `profiles remove` (when their profile part is a valid name)
+  and by `purge`. `connections remove` MUST also remove them when their connection name is a valid
+  name; entries whose connection name is not valid can only be removed with `profiles remove` or
+  `purge`, because `connections remove` accepts valid names only.
 - **FR-017**: Commands that act on a profile MUST require the profile to be given explicitly every
   time; there is no default profile.
 - **FR-018**: Every command MUST exit with a non-zero status when it fails or is declined, so that
   scripts can detect it.
+- **FR-019**: Profiles MUST be matched ignoring case. When a connection is added to an existing
+  profile using different casing, the profile's existing casing MUST be used, so the same profile
+  never appears twice with different casing.
 
 ### Key Entities
 
