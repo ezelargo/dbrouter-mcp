@@ -121,6 +121,26 @@ decisions (.NET 10, one `dbrouter` executable, project layout) are reused.
 - **Note**: the original's Testcontainers version pulled a vulnerable SSH.NET; the vulnerability
   check task covers the version used here (test-only dependency).
 
+## R10. Tracing, concurrency and environment filter (FR-020 to FR-023, SC-006)
+
+- **Execution model**: one process, no subprocesses. Each tool call is an asynchronous request;
+  while a query runs, the process only waits on the network, so many calls can be in flight on a
+  few threads. Each connection string has its own small connection pool (opened on first use,
+  idle connections closed by the driver after a few minutes). Results are built per call, bounded
+  by the FR-012 limits, and released once returned.
+- **Tracing**: the final connection string always sets `Application Name` to
+  `DB Router - <profile>/<connection>` (it overrides any value in the stored string), visible in
+  `sys.dm_exec_sessions.program_name` and Activity Monitor. Per-call log lines go to stderr.
+- **Concurrency**: a semaphore with the `--max-concurrency` size around query execution; waiting
+  counts against the call's timeout.
+- **Environment filter**: `--env` is applied when reading the profile (R6); filtered-out names
+  behave as unknown, and the unknown-name error lists only the names this instance serves.
+- **Load test**: a test-only benchmark creates 24 databases in the Docker SQL Server, runs the same
+  query alone and then 24 at once through the tool layer, and checks SC-006.
+- **Trade-off**: if the process stops, every connection of that instance stops with it; the limits
+  and timeouts make that unlikely, and environment-filtered instances keep production separate
+  from development.
+
 ## R9. Agent configuration examples
 
 - **Decision**: The quickstart shows how to register one instance per profile in Claude Code

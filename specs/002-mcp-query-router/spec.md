@@ -138,7 +138,8 @@ connections and refuses the other's names.
 - **FR-001**: The program MUST provide a `serve` command that runs an MCP server over standard
   input and output.
 - **FR-002**: The server configuration MUST consist only of non-secret settings: store type
-  (`windows` in this feature), profile name, and the optional limits of FR-012.
+  (`windows` in this feature), profile name, optional environment filter (FR-023), the optional
+  limits of FR-012 and FR-022, and the SQL logging switch of FR-021.
 - **FR-003**: One server instance MUST serve every connection stored under its configured profile,
   and nothing outside it.
 - **FR-004**: The server MUST expose exactly four tools: `list_connections`, `execute_sql`,
@@ -179,8 +180,19 @@ connections and refuses the other's names.
   protocol.
 - **FR-018**: Tools MUST NOT accept or return secrets, and MUST NOT add, change or remove stored
   connections.
-- **FR-019**: Several server instances with different profiles MUST be able to run at the same time
-  without affecting each other.
+- **FR-019**: Several server instances, with different profiles or different environment filters,
+  MUST be able to run at the same time without affecting each other.
+- **FR-020**: Every database connection MUST identify itself to the database with an application
+  name built from the profile and connection name (for example `DB Router - companyA/clientA_prod`),
+  so a running query can be traced to its connection with the database's own monitoring tools.
+- **FR-021**: Every tool call MUST write one log line to standard error with time, connection,
+  tool, duration, rows returned or affected, and outcome. The SQL text MUST NOT be logged unless a
+  configuration setting turns it on.
+- **FR-022**: The number of tool calls running at the same time MUST be limited by a configuration
+  setting (default 8); calls beyond it wait their turn, still bounded by the timeout.
+- **FR-023**: An optional environment filter in the configuration MUST make an instance serve only
+  the profile's connections of that environment (for example one instance for all `prod`
+  connections); connections of other environments are treated as unknown.
 
 ### Key Entities
 
@@ -205,6 +217,9 @@ connections and refuses the other's names.
   connection string or password (checked with a sentinel value).
 - **SC-005**: An agent can find a table and query it on an unfamiliar connection using only the
   four tools, without help from the developer.
+- **SC-006**: 24 queries sent at the same time to 24 different connections all complete, and the
+  time each one takes is within 10% plus 50 milliseconds of the same query run alone (measured
+  with a load test against a test database server).
 
 ## Assumptions
 
@@ -234,3 +249,9 @@ connections and refuses the other's names.
 - Q: How are multitenant products served? → A: One instance per profile (a company or product)
   serves all its tenants; connections carry an optional tenant shown by `list_connections`, which
   can filter by tenant (FR-005).
+- Q: How is a query traced, and how is load bounded in one process? → A: Application name per
+  connection (FR-020), one log line per call with optional SQL text (FR-021), configurable limit of
+  simultaneous calls (FR-022).
+- Q: Can instances be split by environment? → A: Yes, with an optional environment filter, so the
+  maintainer can run one instance per environment for a profile (FR-023); a load test verifies one
+  process serves many connections without slowing queries down (SC-006).

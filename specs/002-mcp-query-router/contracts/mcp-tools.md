@@ -7,11 +7,15 @@ Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-mode
 ```text
 dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 30]
                [--max-cell-chars 1000] [--max-binary-bytes 32]
+               [--env <environment>] [--max-concurrency 8] [--log-sql]
 ```
 
 - Speaks MCP over stdin/stdout; logs only to stderr.
 - Opens no database connection at startup.
 - Exit code 2 with a stderr message when store or profile is missing or invalid.
+- One stderr line per tool call: time, connection, tool, duration, rows, outcome; the SQL text
+  only with `--log-sql`.
+- Each database connection uses the application name `DB Router - <profile>/<connection>`.
 
 ## Tools
 

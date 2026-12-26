@@ -15,6 +15,9 @@ Stored connections (profile, connection definition, entry validity) are defined 
 | Timeout | `--timeout` | seconds, integer 1–3,600; default 30; per tool call |
 | Max cell characters | `--max-cell-chars` | integer 10–1,000,000; default 1,000 |
 | Max binary bytes | `--max-binary-bytes` | integer 0–10,000; default 32; bytes shown per binary value |
+| Environment filter | `--env` | optional valid name; serve only connections of this environment |
+| Max concurrent calls | `--max-concurrency` | integer 1–64; default 8 |
+| Log SQL text | `--log-sql` | switch; off by default |
 
 ## Connection view (what `list_connections` returns)
 
