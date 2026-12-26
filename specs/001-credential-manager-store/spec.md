@@ -1,0 +1,221 @@
+# Feature Specification: Windows Credential Manager Connection Store
+
+**Feature Branch**: `001-credential-manager-store`
+
+**Created**: 2026-12-23
+
+**Status**: Draft
+
+**Input**: User description: "Feature 001: Windows Credential Manager connection store with profiles and a
+management CLI. Storing, listing and removing database connection definitions in Windows Credential
+Manager, grouped by profile, managed only through a command-line interface. No MCP server and no
+database queries in this feature. Goal: no garbage left in the OS; everything is listable and
+removable with the tool's own commands."
+
+## User Scenarios & Testing *(mandatory)*
+
+### User Story 1 - Add and list connections in a profile (Priority: P1)
+
+A developer who works with many databases stores each connection once, under a profile (for example
+`clientA`), and can later see which connections that profile holds, without the secret ever being
+shown on screen, typed as a command argument, or written to a file.
+
+**Why this priority**: Without stored connections nothing else in DB Router MCP can work. This is
+the minimum that replaces plaintext connection strings in agent configuration.
+
+**Independent Test**: Add two connections to a profile, list the profile, and check in Windows
+Credential Manager that exactly two entries exist under the documented namespace, with no secret in
+the terminal output or command history.
+
+**Acceptance Scenarios**:
+
+1. **Given** an empty profile `clientA`, **When** the developer adds connection `clientA_dev` with
+   environment `dev` and types the connection string at a hidden prompt, **Then** one entry
+   `DBRouter:clientA:clientA_dev` exists and the command confirms it without showing the secret.
+2. **Given** profile `clientA` with connections `clientA_dev` and `clientA_prod`, **When** the
+   developer lists the profile's connections, **Then** both are shown with name, engine,
+   environment and read-only flag, and no part of either connection string is shown.
+3. **Given** a connection added without saying it is writable, **When** it is listed, **Then** it
+   is shown as read-only.
+4. **Given** connection `clientA_dev` already exists, **When** the developer adds `CLIENTA_DEV` to
+   the same profile, **Then** the command treats it as the same name and does not create a second
+   entry.
+
+---
+
+### User Story 2 - Remove a connection (Priority: P2)
+
+A developer removes a connection they no longer use, so that nothing stale stays in the operating
+system.
+
+**Why this priority**: Removal is what keeps the store free of garbage; it is needed as soon as
+connections change.
+
+**Independent Test**: Add a connection, remove it after confirming, and check that its entry is
+gone from Windows Credential Manager and from the list.
+
+**Acceptance Scenarios**:
+
+1. **Given** connection `clientA_dev` in profile `clientA`, **When** the developer removes it and
+   confirms, **Then** its entry no longer exists and the list no longer shows it.
+2. **Given** the same connection, **When** the developer removes it and declines the confirmation,
+   **Then** nothing changes.
+3. **Given** no connection `clientA_qa`, **When** the developer tries to remove it, **Then** the
+   command reports that it does not exist and lists the profile's existing connections.
+
+---
+
+### User Story 3 - Find and remove whole profiles (Priority: P2)
+
+A developer who stopped using an MCP configuration (for example after renaming its profile) sees
+every profile stored on the machine, with how many connections each one holds, and removes the
+profiles that are orphaned.
+
+**Why this priority**: Removing an MCP from the agent configuration cannot clean up by itself,
+because nothing runs any more. Listing profiles is how orphans are found.
+
+**Independent Test**: Create two profiles, list profiles, remove one after confirming, and check
+that only the other profile's entries remain.
+
+**Acceptance Scenarios**:
+
+1. **Given** profiles `clientA` (3 connections) and `external` (1 connection), **When** the
+   developer lists profiles, **Then** both are shown with their connection counts.
+2. **Given** those profiles, **When** the developer removes profile `external` and confirms,
+   **Then** all of its entries are gone and `clientA` is untouched.
+3. **Given** profile `clientA`, **When** the developer removes it and declines the confirmation,
+   **Then** nothing changes.
+
+---
+
+### User Story 4 - Remove everything (Priority: P3)
+
+A developer uninstalling DB Router MCP, or starting over, removes every entry the tool ever wrote,
+in one command.
+
+**Why this priority**: Guarantees that the tool leaves no trace; used rarely.
+
+**Independent Test**: Create entries in several profiles, run the purge, and check that no entry
+under the `DBRouter:` namespace remains while unrelated credentials are untouched.
+
+**Acceptance Scenarios**:
+
+1. **Given** entries in several profiles and unrelated credentials from other programs, **When**
+   the developer purges and confirms, **Then** every `DBRouter:` entry is removed and no other
+   credential is touched.
+2. **Given** the same state, **When** the developer purges and declines, **Then** nothing changes.
+3. **Given** no `DBRouter:` entries, **When** the developer purges, **Then** the command reports
+   that there is nothing to remove.
+
+---
+
+### Edge Cases
+
+- A name (profile or connection) contains characters other than letters, digits, `_` and `-`, or
+  is empty: the command rejects it and explains the allowed characters.
+- The connection string is empty, does not look like a valid connection string for the selected
+  engine, or is longer than the store accepts: the command rejects it with a clear message and
+  writes nothing.
+- An entry under `DBRouter:` was created or edited outside the tool and its content cannot be
+  read as a valid definition: listing shows it as invalid (without showing its content), and it can
+  still be removed with the normal remove, profile remove and purge commands.
+- The hidden prompt is cancelled (for example with Ctrl+C): nothing is written.
+- A command that needs a profile is run for a profile that does not exist: the command says so and
+  lists the existing profiles.
+- Windows Credential Manager is not available (for example the tool runs on another operating
+  system): the command fails with a clear message and changes nothing.
+- A destructive command runs without an interactive terminal: it does not proceed unless the
+  confirmation was given explicitly on the command line.
+
+## Requirements *(mandatory)*
+
+### Functional Requirements
+
+- **FR-001**: The tool MUST store each connection definition as one generic credential in Windows
+  Credential Manager, persisted on the local machine only (it MUST NOT roam to other machines).
+- **FR-002**: Each entry's target name MUST be `DBRouter:<profile>:<connection>`.
+- **FR-003**: Each entry's secret content MUST be a versioned definition holding: format version,
+  engine (only `sqlserver` in this feature), environment, read-only flag and connection string.
+- **FR-004**: Each entry MUST carry the comment "Managed by DB Router MCP".
+- **FR-005**: Profile and connection names MUST contain only letters, digits, `_` and `-`, and MUST
+  be unique within their scope ignoring case.
+- **FR-006**: `connections add <name>` MUST ask for the connection string at a prompt that does not
+  echo it, and MUST NOT accept the connection string as a command argument, option or environment
+  variable.
+- **FR-007**: When adding a connection, the developer MUST be able to set the profile, engine
+  (default `sqlserver`), environment and whether the connection is writable. A connection is
+  read-only unless it is explicitly marked writable.
+- **FR-008**: Adding a connection whose name already exists in the profile MUST fail and say so,
+  unless the developer passes an explicit replace option; with that option the command MUST still
+  ask for confirmation before replacing the entry. This is how an existing connection is changed
+  (for example after a password change).
+- **FR-009**: `connections list` MUST show, for each connection in a profile, its name, engine,
+  environment, read-only flag and whether the entry is valid, and MUST NOT show any part of the
+  connection string by default. With an explicit details option it MUST also show the server and
+  database names, and never the user name, password or any other part of the connection string.
+- **FR-010**: `connections remove <name>` MUST delete that connection's entry after confirmation.
+- **FR-011**: `profiles list` MUST show every profile that has at least one `DBRouter:` entry, with
+  its number of connections.
+- **FR-012**: `profiles remove <profile>` MUST delete every entry of that profile after
+  confirmation, and nothing else.
+- **FR-013**: `purge` MUST delete every entry whose target name starts with `DBRouter:` after
+  confirmation, and nothing else.
+- **FR-014**: Every destructive command MUST ask for confirmation and MUST show what will be
+  deleted (names only) before asking. An explicit option MUST allow confirming in advance, for
+  scripts.
+- **FR-015**: No command MUST print, log or include in an error message any part of a stored
+  connection string.
+- **FR-016**: Entries under `DBRouter:` that cannot be read as a valid definition MUST be listed as
+  invalid and MUST be removable by the remove, profile remove and purge commands.
+- **FR-017**: Commands that act on a profile MUST require the profile to be given explicitly every
+  time; there is no default profile.
+- **FR-018**: Every command MUST exit with a non-zero status when it fails or is declined, so that
+  scripts can detect it.
+
+### Key Entities
+
+- **Profile**: A named group of connections, used by one MCP server instance. It exists only as
+  the set of entries that share its name in the target; it has no entry of its own.
+- **Connection definition**: Name, engine, environment, read-only flag and connection string,
+  stored as one entry inside a profile. Everything except the connection string is non-secret.
+- **Store namespace**: The `DBRouter:` target name prefix that marks every entry this tool owns.
+
+## Success Criteria *(mandatory)*
+
+### Measurable Outcomes
+
+- **SC-001**: A developer can add a connection in under 1 minute, including typing the connection
+  string.
+- **SC-002**: After running `purge`, zero entries under `DBRouter:` remain and the number of other
+  credentials on the machine is unchanged.
+- **SC-003**: Across all commands, success and failure paths, no output, error message or command
+  history line contains any part of a stored connection string.
+- **SC-004**: Listing profiles and connections works with at least 100 stored connections and
+  returns in under 2 seconds.
+- **SC-005**: Every entry the tool creates can be found by `profiles list` and removed with the
+  tool's own commands, without opening the Windows Credential Manager window.
+
+## Assumptions
+
+- The developer runs the tool on Windows, signed in with their own user; entries belong to that
+  user.
+- Validating a connection string means checking that it can be read as a connection string for
+  the engine and has the parts needed to connect; no database is contacted in this feature.
+- Environment is free text from the same allowed characters as names (for example `dev`, `test`,
+  `prod`); it is informational in this feature.
+- The MCP configuration that selects the store type and profile, and the server that reads these
+  entries, belong to feature 002.
+- AWS Secrets Manager (feature 003), other operating system credential stores and any sync between
+  stores are out of scope.
+- Changing an existing connection (for example after a password change) uses the replace option of
+  FR-008; there is no separate edit command.
+
+## Clarifications
+
+### Session 2026-12-26
+
+- Q: What happens when adding a connection whose name already exists? → A: It fails unless an
+  explicit replace option is given, and even then it asks for confirmation (FR-008).
+- Q: Should the connection list show server and database names? → A: Only with an explicit details
+  option; never the user name or password (FR-009).
+- Q: Is there a default profile? → A: No; the profile must be given explicitly every time (FR-017).
