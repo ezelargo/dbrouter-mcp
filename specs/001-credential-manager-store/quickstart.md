@@ -20,7 +20,7 @@ real profiles are not touched.
 ## Scenarios
 
 1. **Add and list (US1)**
-   - `dbrouter connections add qs_dev --profile qs --env dev` and type
+   - `dbrouter connections add qs_dev --profile qs --tenant qsclient --env dev` and type
      `Server=localhost;Database=master;Integrated Security=true;TrustServerCertificate=true`.
    - Expect: nothing echoed while typing; a "Saved connection" line marked read-only.
    - `dbrouter connections list --profile qs` shows `qs_dev` without any connection string part.

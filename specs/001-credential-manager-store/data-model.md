@@ -28,6 +28,7 @@ Stored as one Credential Manager entry.
 | Connection name | target name, also user name | no | valid name, unique in profile ignoring case |
 | Format version | blob | no | integer, `1` in this feature |
 | Engine | blob | no | `sqlserver` (only value accepted in this feature) |
+| Tenant | blob | no | valid name, optional; the client the connection belongs to (for example `clientA`) |
 | Environment | blob | no | valid name, required (for example `dev`, `test`, `prod`) |
 | Read-only | blob | no | boolean; missing means `true` |
 | Connection string | blob | **yes** | must pass the engine's validation; never shown |
@@ -49,6 +50,7 @@ Stored as one Credential Manager entry.
 {
   "formatVersion": 1,
   "engine": "sqlserver",
+  "tenant": "clientA",
   "environment": "dev",
   "readOnly": true,
   "connectionString": "Server=example-host;Database=clientA;..."

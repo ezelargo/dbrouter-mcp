@@ -7,7 +7,7 @@ any part of a stored connection string.
 
 ## Commands
 
-### `dbrouter connections add <name> --profile <profile> --env <environment> [--engine sqlserver] [--writable] [--replace] [--yes]`
+### `dbrouter connections add <name> --profile <profile> [--tenant <tenant>] --env <environment> [--engine sqlserver] [--writable] [--replace] [--yes]`
 
 - Prompts `Connection string:` and reads it without echo. Fails with exit code 2 if standard input
   is redirected. There is no option or variable that takes the connection string.
@@ -18,18 +18,21 @@ any part of a stored connection string.
 - If the name already exists in the profile (ignoring case): fails with exit code 1 and suggests
   `--replace`. With `--replace`, shows the existing connection's name, environment and read-only
   flag and asks `Replace? [y/N]`; `--yes` answers in advance.
-- On success prints: `Saved connection 'clientA_dev' in profile 'clientA' (sqlserver, dev,
-  read-only).`
+- `--tenant` is optional; shared databases have no tenant.
+- On success prints: `Saved connection 'clientA_dev' in profile 'companyA' (tenant clientA,
+  sqlserver, dev, read-only).`
 
-### `dbrouter connections list --profile <profile> [--details]`
+### `dbrouter connections list --profile <profile> [--tenant <tenant>] [--details]`
 
 ```text
-NAME          ENGINE     ENV   ACCESS      STATUS
-clientA_dev   sqlserver  dev   read-write  ok
-clientA_prod  sqlserver  prod  read-only   ok
-clientA_old   -          -     -           invalid: not a valid definition
+NAME          TENANT   ENGINE     ENV   ACCESS      STATUS
+clientA_dev   clientA  sqlserver  dev   read-write  ok
+clientA_prod  clientA  sqlserver  prod  read-only   ok
+central       -        sqlserver  prod  read-only   ok
+clientA_old   -        -          -     -           invalid: not a valid definition
 ```
 
+- `--tenant` shows only that tenant's connections (ignoring case).
 - `--details` adds `SERVER` and `DATABASE` columns, read from the connection string. User name,
   password and every other keyword are never shown.
 - Unknown profile: exit code 1, with the list of existing profiles.

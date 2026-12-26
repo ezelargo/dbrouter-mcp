@@ -136,7 +136,8 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
   Credential Manager, persisted on the local machine only (it MUST NOT roam to other machines).
 - **FR-002**: Each entry's target name MUST be `DBRouter:<profile>:<connection>`.
 - **FR-003**: Each entry's secret content MUST be a versioned definition holding: format version,
-  engine (only `sqlserver` in this feature), environment, read-only flag and connection string.
+  engine (only `sqlserver` in this feature), tenant (optional), environment, read-only flag and
+  connection string.
 - **FR-004**: Each entry MUST carry the comment "Managed by DB Router MCP".
 - **FR-005**: Profile and connection names MUST be 1 to 64 characters long, MUST contain only
   letters, digits, `_` and `-`, and MUST be unique within their scope ignoring case.
@@ -181,9 +182,13 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
 
 ### Key Entities
 
-- **Profile**: A named group of connections, used by one MCP server instance. It exists only as
+- **Profile**: A named group of connections, used by one MCP server instance; typically one per
+  company or product (for example `companyA`), holding all its tenants. It exists only as
   the set of entries that share its name in the target; it has no entry of its own.
-- **Connection definition**: Name, engine, environment, read-only flag and connection string,
+- **Tenant**: The client of a multitenant product that a connection belongs to (for example
+  `clientA`). Optional: shared databases belong to no tenant. It is an attribute of the connection,
+  not a separate entry.
+- **Connection definition**: Name, tenant, engine, environment, read-only flag and connection string,
   stored as one entry inside a profile. Everything except the connection string is non-secret.
 - **Store namespace**: The `DBRouter:` target name prefix that marks every entry this tool owns.
 
@@ -226,3 +231,10 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
 - Q: Should the connection list show server and database names? → A: Only with an explicit details
   option; never the user name or password (FR-009).
 - Q: Is there a default profile? → A: No; the profile must be given explicitly every time (FR-017).
+
+### Session 2026-12-26 (tenants)
+
+- Q: How are multitenant products organized? → A: A profile is a company or product (for example
+  `companyA`) and one MCP instance serves all of it. Each connection has an optional tenant (the
+  client) besides its environment; names stay unique per profile (for example `clientA_dev`).
+  Listing can be filtered by tenant (FR-003, FR-007, FR-009).
