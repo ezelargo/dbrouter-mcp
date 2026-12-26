@@ -1,0 +1,78 @@
+# CLI Contract: `dbrouter` connection management
+
+Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-model.md)
+
+All output for the user goes to stdout; errors and warnings go to stderr. No command ever prints
+any part of a stored connection string.
+
+## Commands
+
+### `dbrouter connections add <name> --profile <profile> --env <environment> [--engine sqlserver] [--writable] [--replace] [--yes]`
+
+- Prompts `Connection string:` and reads it without echo. Fails with exit code 2 if standard input
+  is redirected. There is no option or variable that takes the connection string.
+- `--engine` defaults to `sqlserver`, the only accepted value in this feature.
+- Without `--writable` the connection is stored as read-only.
+- If the name already exists in the profile (ignoring case): fails with exit code 1 and suggests
+  `--replace`. With `--replace`, shows the existing connection's name, environment and read-only
+  flag and asks `Replace? [y/N]`; `--yes` answers in advance.
+- On success prints: `Saved connection 'clientA_dev' in profile 'clientA' (sqlserver, dev,
+  read-only).`
+
+### `dbrouter connections list --profile <profile> [--details]`
+
+```text
+NAME          ENGINE     ENV   ACCESS      STATUS
+clientA_dev   sqlserver  dev   read-write  ok
+clientA_prod  sqlserver  prod  read-only   ok
+clientA_old   -          -     -           invalid: not a valid definition
+```
+
+- `--details` adds `SERVER` and `DATABASE` columns, read from the connection string. User name,
+  password and every other keyword are never shown.
+- Unknown profile: exit code 1, with the list of existing profiles.
+
+### `dbrouter connections remove <name> --profile <profile> [--yes]`
+
+- Shows the connection to delete and asks `Remove 1 connection? [y/N]`.
+- Unknown name: exit code 1, with the profile's existing connections.
+
+### `dbrouter profiles list`
+
+```text
+PROFILE      CONNECTIONS  INVALID
+clientA      3            0
+external     1            1
+(malformed)  1            1
+```
+
+- No entries: prints `No DB Router entries found.` and exits with 0.
+
+### `dbrouter profiles remove <profile> [--yes]`
+
+- Lists the profile's connections and asks `Remove profile 'external' and its 1 connection? [y/N]`.
+
+### `dbrouter purge [--yes]`
+
+- Lists every `DBRouter:` entry by target name and asks `Remove all N DB Router entries? [y/N]`.
+- Nothing to remove: prints `No DB Router entries found.` and exits with 0.
+
+## Confirmation rules
+
+- Any answer other than `y` or `yes` (any case) declines.
+- Without an interactive terminal, a destructive command fails with exit code 2 unless `--yes` is
+  given.
+
+## Exit codes
+
+| Code | Meaning |
+|------|---------|
+| 0 | Success (including "nothing to remove") |
+| 1 | Failed: not found, already exists, store error, invalid connection string |
+| 2 | Invalid usage: bad name, missing option, redirected input, no terminal without `--yes` |
+| 3 | Cancelled: confirmation declined or Ctrl+C at the prompt |
+
+## Platform
+
+On an operating system other than Windows every command fails with exit code 1 and the message
+`Windows Credential Manager is only available on Windows.`
