@@ -1,0 +1,71 @@
+# Contract: `dbrouter serve` and its MCP tools
+
+Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-model.md)
+
+## Command
+
+```text
+dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 30]
+               [--max-cell-chars 1000] [--max-binary-bytes 32]
+```
+
+- Speaks MCP over stdin/stdout; logs only to stderr.
+- Opens no database connection at startup.
+- Exit code 2 with a stderr message when store or profile is missing or invalid.
+
+## Tools
+
+All tools return text. Errors are returned as tool errors with the text described in research R5.
+
+### `list_connections(tenant?: string)`
+
+```text
+NAME          TENANT   ENGINE     ENV   ACCESS      AVAILABLE
+clientA_dev   clientA  sqlserver  dev   read-write  yes
+clientA_prod  clientA  sqlserver  prod  read-only   yes
+central       -        sqlserver  prod  read-only   yes
+clientA_old   -        -          -     -           no: not a valid definition
+```
+
+- `tenant` (optional, ignoring case) shows only that tenant's connections; unknown tenant returns
+  an empty list with the list of existing tenants.
+- Empty profile: `No connections in profile 'companyA'. Add one with: dbrouter connections add
+  <name> --profile companyA --env <env>`.
+
+### `execute_sql(connection: string, sql: string)`
+
+- Description tells the agent: T-SQL only; read-only connections accept only `SELECT`, `DECLARE`,
+  `SET @variable` and a few read-only system procedures; use `list_connections` to see access.
+- Success: the result table of research R4.
+- Refused: `Connection 'clientA_prod' is read-only. Refused: DELETE statement.`
+
+### `list_schemas(connection: string)`
+
+Same columns and order as the original: `SCHEMA_NAME`, `SCHEMA_OWNER`,
+`DEFAULT_CHARACTER_SET_CATALOG`, `DEFAULT_CHARACTER_SET_SCHEMA`, `DEFAULT_CHARACTER_SET_NAME`,
+from `INFORMATION_SCHEMA.SCHEMATA`, ordered by name.
+
+### `list_tables(connection: string, schema?: string)`
+
+Same columns as the original: `TABLE_SCHEMA`, `TABLE_NAME`, `TABLE_TYPE`, `ROW_COUNT` (base tables,
+row count from `sys.partitions`), ordered by schema and name. With `schema`, only that schema; the
+filter is passed as a query parameter, never concatenated. Unknown schema: empty result with
+`No tables found in schema 'x'.`
+
+Catalog queries run through the same read-only path (both layers) on every connection.
+
+## Agent configuration examples
+
+Claude Code:
+
+```text
+claude mcp add dbrouter-companyA -- dbrouter serve --store windows --profile companyA
+```
+
+Codex (`~/.codex/config.toml`):
+
+```toml
+[mcp_servers.dbrouter-companyA]
+command = "dbrouter"
+args = ["serve", "--store", "windows", "--profile", "companyA"]
+```

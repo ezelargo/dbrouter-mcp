@@ -31,7 +31,7 @@ server process is running.
 **Acceptance Scenarios**:
 
 1. **Given** a profile with connections `clientA_dev` and `clientA_prod`, **When** the agent lists
-   connections, **Then** it gets both names with engine, environment and read-only flag, and no
+   connections, **Then** it gets both names with tenant, engine, environment and read-only flag, and no
    secret.
 2. **Given** the same profile, **When** the agent runs `SELECT 1` on `clientA_dev`, **Then** it gets
    the result, and only `clientA_dev` has been opened.
@@ -138,13 +138,14 @@ connections and refuses the other's names.
 - **FR-001**: The program MUST provide a `serve` command that runs an MCP server over standard
   input and output.
 - **FR-002**: The server configuration MUST consist only of non-secret settings: store type
-  (`windows` in this feature), profile name, and optional row limit and timeout.
+  (`windows` in this feature), profile name, and the optional limits of FR-012.
 - **FR-003**: One server instance MUST serve every connection stored under its configured profile,
   and nothing outside it.
 - **FR-004**: The server MUST expose exactly four tools: `list_connections`, `execute_sql`,
   `list_schemas` and `list_tables`. Their number MUST NOT depend on the number of connections.
-- **FR-005**: `list_connections` MUST return, for each connection, its name, engine, environment,
-  read-only flag and availability (with the reason when unavailable), and nothing secret.
+- **FR-005**: `list_connections` MUST return, for each connection, its name, tenant, engine,
+  environment, read-only flag and availability (with the reason when unavailable), and nothing
+  secret. An optional tenant argument MUST limit the list to that tenant.
 - **FR-006**: `execute_sql`, `list_schemas` and `list_tables` MUST take the connection name; an
   unknown name MUST return an error listing the valid names.
 - **FR-007**: No database connection MUST be opened at startup; a connection MUST be opened on its
@@ -160,9 +161,9 @@ connections and refuses the other's names.
   still subject to FR-009.
 - **FR-011**: On a writable connection, `execute_sql` MUST run any statement and report rows
   affected for statements that return no rows.
-- **FR-012**: Query results MUST be limited to a configurable number of rows (default 500, maximum
-  10,000) per result set and to a configurable timeout (default 30 seconds); results MUST say when
-  they were cut and why.
+- **FR-012**: Every limit MUST be a configuration setting with a default: rows per result set
+  (default 500), timeout per call (default 30 seconds), characters per cell (default 1,000) and
+  bytes shown per binary value (default 32). Results MUST say when they were cut and why.
 - **FR-013**: Query results MUST be returned as a plain-text table, as the original single-database
   MCP server does today (column headers, aligned rows, `NULL` for nulls, a row count line), plus
   the notes of FR-012.
@@ -229,3 +230,7 @@ connections and refuses the other's names.
   read-only system procedures (FR-010).
 - Q: Result format? → A: Plain-text table, as in the original server (FR-013).
 - Q: Changes made with the CLI while the server runs? → A: Seen on the next tool call (FR-016).
+- Q: Which limits are configurable? → A: All of them (rows, timeout, cell length, binary preview), each with a default (FR-012).
+- Q: How are multitenant products served? → A: One instance per profile (a company or product)
+  serves all its tenants; connections carry an optional tenant shown by `list_connections`, which
+  can filter by tenant (FR-005).
