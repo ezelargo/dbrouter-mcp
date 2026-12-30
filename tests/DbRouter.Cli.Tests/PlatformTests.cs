@@ -10,6 +10,7 @@ public class PlatformTests
     [InlineData("profiles remove companyA --yes")]
     [InlineData("purge --yes")]
     [InlineData("serve --store windows --profile companyA")]
+    [InlineData("confirm-window some-pipe")]
     public async Task Every_store_command_fails_clearly_outside_windows(string commandLine)
     {
         var cli = new CliHarness { IsWindows = false };

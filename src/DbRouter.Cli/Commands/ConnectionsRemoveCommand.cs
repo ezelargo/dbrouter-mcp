@@ -32,29 +32,28 @@ internal static class ConnectionsRemoveCommand
         }
 
         var console = services.Console;
-        var entries = await StoreAccess.ReadProfileAsync(services, profile, cancellationToken);
-        if (entries.Count == 0)
+        var place = await ConnectionChanges.FindAsync(services, profile, name, cancellationToken);
+        if (place.Entries.Count == 0)
         {
             await StoreAccess.ReportUnknownProfileAsync(services, profile, cancellationToken);
             return ExitCodes.Failed;
         }
 
-        var entry = entries.FirstOrDefault(e => name.Equals(e.Name));
-        if (entry is null)
+        if (place.Existing is not { } entry)
         {
-            console.Error.WriteLine($"Connection '{name}' does not exist in profile '{entries[0].Target.Profile}'.");
-            console.Error.WriteLine($"Existing connections: {StoreAccess.Names(entries)}");
+            console.Error.WriteLine($"Connection '{name}' does not exist in profile '{place.Profile}'.");
+            console.Error.WriteLine($"Existing connections: {StoreAccess.Names(place.Entries)}");
             return ExitCodes.Failed;
         }
 
-        console.Error.WriteLine($"To remove: '{entry.Name}' in profile '{entry.Target.Profile}'.");
+        console.Error.WriteLine($"To remove: '{place.Name}' in profile '{place.Profile}'.");
         if (Confirmation.Ask(console, "Remove 1 connection?", yes) is { } exitCode)
         {
             return exitCode;
         }
 
         await services.Store.DeleteAsync(entry.Target.Text, cancellationToken);
-        console.Out.WriteLine($"Removed connection '{entry.Name}' from profile '{entry.Target.Profile}'.");
+        console.Out.WriteLine($"Removed connection '{place.Name}' from profile '{place.Profile}'.");
         return ExitCodes.Success;
     }
 }

@@ -1,4 +1,5 @@
 using System.Reflection;
+using DbRouter.Cli.Mcp.Management;
 using DbRouter.Core.Providers;
 using DbRouter.Core.Routing;
 using Microsoft.Extensions.DependencyInjection;
@@ -13,10 +14,16 @@ namespace DbRouter.Cli.Mcp;
 public static class McpServerHost
 {
     // Codex reads the first 512 characters, so the text stays under that.
-    private const string Instructions =
+    private const string Usage =
         "Gives access to many databases by connection name. Call list_connections to see the names, their tenant "
         + "(client), environment and access, then pass a name to the other tools. Check the environment before changing "
-        + "data. Connections and their passwords are managed outside this server; never ask for a connection string.";
+        + "data. Never ask for a connection string or a password. ";
+
+    internal const string Instructions = Usage + "Connections are managed outside this server.";
+
+    internal const string ManagementInstructions = Usage
+        + "To change the stored connections use add_connection and remove_connection: the developer confirms in a window "
+        + "on their computer.";
 
     public static async Task<int> RunAsync(
         CliServices services, ServerSettings settings, CancellationToken cancellationToken)
@@ -34,7 +41,7 @@ public static class McpServerHost
         builder.Services.AddSingleton(new ConnectionCatalog(
             services.Store, services.Validators, settings.Profile, settings.Environment, settings.ReadOnly));
         builder.Services.AddSingleton(_ => new ToolCallPipeline(settings.Query, services.Console.Error, TimeProvider.System));
-        builder.Services
+        var mcp = builder.Services
             .AddMcpServer(server =>
             {
                 server.ServerInfo = new Implementation
@@ -42,10 +49,18 @@ public static class McpServerHost
                     Name = "dbrouter",
                     Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0",
                 };
-                server.ServerInstructions = Instructions;
+                server.ServerInstructions = settings.Manage ? ManagementInstructions : Instructions;
             })
             .WithStdioServerTransport()
             .WithTools<DbRouterTools>();
+
+        if (settings.Manage)
+        {
+            builder.Services.AddSingleton(services);
+            builder.Services.AddSingleton(settings);
+            builder.Services.AddSingleton<ConfirmationWindow>();
+            mcp.WithTools<ManagementTools>();
+        }
 
         if (settings.ReadOnly)
         {

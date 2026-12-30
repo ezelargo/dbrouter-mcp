@@ -76,23 +76,18 @@ internal static class ConnectionsAddCommand
             return ExitCodes.InvalidUsage;
         }
 
-        // An existing profile or connection keeps the casing it was created with.
-        var entries = await StoreAccess.ReadProfileAsync(services, request.Profile, cancellationToken);
-        var profile = entries.Count > 0 ? entries[0].Target.Profile! : request.Profile;
-        var existing = entries.FirstOrDefault(e => request.Name.Equals(e.Name));
-        var name = existing?.Name ?? request.Name;
-
-        if (existing is not null)
+        var place = await ConnectionChanges.FindAsync(services, request.Profile, request.Name, cancellationToken);
+        if (place.Existing is not null)
         {
             if (!request.Replace)
             {
                 console.Error.WriteLine(
-                    $"Connection '{name}' already exists in profile '{profile}'. Use --replace to replace it.");
+                    $"Connection '{place.Name}' already exists in profile '{place.Profile}'. Use --replace to replace it.");
                 return ExitCodes.Failed;
             }
 
-            var current = existing.Definition?.ToString() ?? $"invalid: {existing.InvalidReason}";
-            console.Error.WriteLine($"Connection '{name}' in profile '{profile}' ({current}) will be replaced.");
+            console.Error.WriteLine(
+                $"Connection '{place.Name}' in profile '{place.Profile}' ({place.Current}) will be replaced.");
             if (Confirmation.Ask(console, "Replace?", request.Yes) is { } exitCode)
             {
                 return exitCode;
@@ -105,13 +100,6 @@ internal static class ConnectionsAddCommand
             return ExitCodes.Cancelled;
         }
 
-        var validator = services.Validators.First(v => v.Engine == request.Engine);
-        if (!validator.TryValidate(connectionString, out _, out var reason))
-        {
-            console.Error.WriteLine(reason);
-            return ExitCodes.Failed;
-        }
-
         var definition = new ConnectionDefinition
         {
             Engine = request.Engine,
@@ -120,14 +108,14 @@ internal static class ConnectionsAddCommand
             ReadOnly = !request.Writable,
             ConnectionString = connectionString,
         };
-        if (!DefinitionSerializer.TrySerialize(definition, services.Store.MaxContentBytes, out var content))
+        if (!ConnectionChanges.TrySerialize(services, definition, out var content, out var reason))
         {
-            console.Error.WriteLine("The connection string is too long to be stored.");
+            console.Error.WriteLine(reason);
             return ExitCodes.Failed;
         }
 
-        await services.Store.WriteAsync(profile, name, content, cancellationToken);
-        console.Out.WriteLine($"Saved connection '{name}' in profile '{profile}' ({definition}).");
+        await services.Store.WriteAsync(place.Profile, place.Name, content, cancellationToken);
+        console.Out.WriteLine($"Saved connection '{place.Name}' in profile '{place.Profile}' ({definition}).");
         return ExitCodes.Success;
     }
 }

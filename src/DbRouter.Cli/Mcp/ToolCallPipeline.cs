@@ -7,7 +7,13 @@ using ModelContextProtocol.Protocol;
 namespace DbRouter.Cli.Mcp;
 
 /// <summary>Text for the agent and the number of rows for the log.</summary>
-public sealed record ToolOutput(string Text, int Rows);
+public sealed record ToolOutput(string Text, int Rows)
+{
+    public bool IsError { get; init; }
+
+    /// <summary>How the call ended, for the log.</summary>
+    public string Outcome { get; init; } = "ok";
+}
 
 /// <summary>
 /// Every tool call goes through here: it waits for its turn, is bounded by the timeout, turns
@@ -20,33 +26,46 @@ public sealed class ToolCallPipeline(QueryOptions options, TextWriter log, TimeP
 
     /// <param name="connection">As the agent wrote it; null for tools that take none.</param>
     /// <param name="sql">Only logged when the settings say so.</param>
+    /// <param name="waitsForDeveloper">
+    /// The call bounds its own waiting: it takes no turn, so queries go on, and has no timeout.
+    /// </param>
     public async Task<CallToolResult> RunAsync(
         string tool,
         string? connection,
         string? sql,
         Func<CancellationToken, Task<ToolOutput>> action,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        bool waitsForDeveloper = false)
     {
         var started = time.GetTimestamp();
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(options.TimeoutSeconds), time);
+        using var timeout = new CancellationTokenSource(
+            waitsForDeveloper ? Timeout.InfiniteTimeSpan : TimeSpan.FromSeconds(options.TimeoutSeconds), time);
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, timeout.Token);
         var rows = 0;
         var outcome = "ok";
         try
         {
             ToolOutput output;
-            await _turns.WaitAsync(linked.Token);
-            try
+            if (waitsForDeveloper)
             {
                 output = await action(linked.Token);
             }
-            finally
+            else
             {
-                _turns.Release();
+                await _turns.WaitAsync(linked.Token);
+                try
+                {
+                    output = await action(linked.Token);
+                }
+                finally
+                {
+                    _turns.Release();
+                }
             }
 
             rows = output.Rows;
-            return Result(output.Text, isError: false);
+            outcome = output.Outcome;
+            return Result(output.Text, output.IsError);
         }
         catch (QueryException error)
         {

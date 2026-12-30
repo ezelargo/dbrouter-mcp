@@ -118,6 +118,21 @@ public sealed class ServeProcessTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Management_tools_are_offered_only_when_asked_for()
+    {
+        await using var client = await StartAsync(_companyA, "--manage");
+        Assert.Equal(
+            ["add_connection", "execute_sql", "list_connections", "list_schemas", "list_tables", "remove_connection"],
+            (await client.ListToolsAsync(cancellationToken: Token)).Select(t => t.Name).Order());
+        Assert.Contains("add_connection", client.ServerInstructions, StringComparison.Ordinal);
+
+        // Refused before any window opens.
+        Assert.Equal(
+            "Connection 'a_dev' already exists. Set replace to true to replace it.",
+            await CallAsync(client, "add_connection", ("name", "A_DEV"), ("environment", "dev")));
+    }
+
+    [Fact]
     public async Task Changes_are_seen_without_a_restart()
     {
         await using var client = await StartAsync(_companyB);

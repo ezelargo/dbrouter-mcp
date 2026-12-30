@@ -37,7 +37,8 @@ Feature: [spec.md](./spec.md) · Date: 2026-12-30
 - The window comes to the front, so keys meant for another program could land in it. Keys typed
   before it is ready are dropped.
 - Adding a read-only connection: pasting the string is the confirmation. Making it writable,
-  replacing, removing and migrating: the whole word `yes` must be typed.
+  replacing, removing and migrating: the whole word `yes` must be typed. Only its first three
+  characters are shown, in case the connection string is pasted there by mistake.
 - Names from the agent must pass the name rules of feature 001. A path is shown with control
   characters replaced. The agent cannot add any other text to the window.
 - **Limit**: an agent allowed to run programs on the computer could run `dbrouter connections

@@ -66,6 +66,27 @@ public class ToolCallPipelineTests
     }
 
     [Fact]
+    public async Task Waiting_for_the_developer_takes_no_turn_and_has_no_timeout()
+    {
+        using var pipeline = Pipeline(new QueryOptions { MaxConcurrency = 1, TimeoutSeconds = 1 });
+        var answer = new TaskCompletionSource();
+        var waiting = pipeline.RunAsync("add_connection", "a", null, async token =>
+        {
+            await answer.Task.WaitAsync(token);
+            return new ToolOutput("no", 0) { IsError = true, Outcome = "Cancelled" };
+        }, Token, waitsForDeveloper: true);
+
+        Assert.Equal("done", Text(await pipeline.RunAsync("query", null, null, _ => Task.FromResult(new ToolOutput("done", 0)), Token)));
+        await Task.Delay(1200, Token);
+        Assert.False(waiting.IsCompleted);
+
+        answer.SetResult();
+        Assert.True((await waiting).IsError);
+        Assert.Contains("add_connection connection=a ", _log.ToString(), StringComparison.Ordinal);
+        Assert.Contains("outcome=Cancelled", _log.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task A_failed_call_gives_its_turn_back()
     {
         using var pipeline = Pipeline(new QueryOptions { MaxConcurrency = 1, TimeoutSeconds = 5 });

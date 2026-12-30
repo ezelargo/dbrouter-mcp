@@ -29,6 +29,10 @@ internal static class ServeCommand
         var profile = CommonOptions.Profile();
         var environment = CommonOptions.EnvironmentFilter();
         var readOnly = Switch("--read-only", "Make every connection read-only, whatever its own setting.");
+        var manage = Switch(
+            "--manage", "Let the agent propose changes to the stored connections. Each one is confirmed in a window.");
+        var confirmTimeout = Number(
+            "--confirm-timeout", "Seconds a confirmation window waits.", ServerSettings.ConfirmTimeoutLimit);
         var maxRows = Number("--max-rows", "Rows returned per result set.", QueryOptions.MaxRowsLimit);
         var timeout = Number("--timeout", "Seconds allowed per tool call.", QueryOptions.TimeoutLimit);
         var maxCellChars = Number("--max-cell-chars", "Characters shown per value.", QueryOptions.MaxCellCharsLimit);
@@ -38,8 +42,16 @@ internal static class ServeCommand
 
         var command = new Command("serve", "Run the MCP server for one profile. The agent starts it; it is not for typing.")
         {
-            store, profile, environment, readOnly, maxRows, timeout, maxCellChars, maxBinaryBytes, maxConcurrency, logSql,
+            store, profile, environment, readOnly, manage, confirmTimeout,
+            maxRows, timeout, maxCellChars, maxBinaryBytes, maxConcurrency, logSql,
         };
+        command.Validators.Add(result =>
+        {
+            if (result.GetValue(manage) && result.GetValue(readOnly))
+            {
+                result.AddError("--manage cannot be used with --read-only. Manage connections from another instance.");
+            }
+        });
         command.SetAction(async (result, cancellationToken) =>
         {
             if (!StoreAccess.IsAvailable(services))
@@ -52,6 +64,8 @@ internal static class ServeCommand
                 Profile = result.GetRequiredValue(profile),
                 Environment = result.GetValue(environment),
                 ReadOnly = result.GetValue(readOnly),
+                Manage = result.GetValue(manage),
+                ConfirmTimeoutSeconds = result.GetValue(confirmTimeout),
                 Query = new QueryOptions
                 {
                     MaxRows = result.GetValue(maxRows),

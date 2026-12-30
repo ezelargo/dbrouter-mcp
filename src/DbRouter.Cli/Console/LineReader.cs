@@ -6,7 +6,8 @@ namespace DbRouter.Cli.Console;
 internal static class LineReader
 {
     /// <summary>Null when cancelled with Ctrl+C.</summary>
-    public static string? Read(IConsole console, bool echo)
+    /// <param name="echoLimit">Characters shown at most, in case a secret is pasted in the wrong place.</param>
+    public static string? Read(IConsole console, bool echo, int echoLimit = int.MaxValue)
     {
         using var capture = console.CaptureControlC();
         var text = new StringBuilder();
@@ -28,11 +29,12 @@ internal static class LineReader
                 case ConsoleKey.Backspace:
                     if (text.Length > 0)
                     {
-                        text.Length--;
-                        if (echo)
+                        if (echo && text.Length <= echoLimit)
                         {
                             console.Error.Write("\b \b");
                         }
+
+                        text.Length--;
                     }
 
                     break;
@@ -41,7 +43,7 @@ internal static class LineReader
                     if (!char.IsControl(key.KeyChar))
                     {
                         text.Append(key.KeyChar);
-                        if (echo)
+                        if (echo && text.Length <= echoLimit)
                         {
                             console.Error.Write(key.KeyChar);
                         }

@@ -58,6 +58,14 @@ public class PromptTests
     }
 
     [Fact]
+    public void A_long_answer_is_shown_only_in_part()
+    {
+        _console.Answer("abcd\b\b\byes");
+        Assert.Equal("ayes", LineReader.Read(_console, echo: true, echoLimit: 3));
+        Assert.Equal("abc\b \b\b \bye\n", _console.ErrorText);
+    }
+
+    [Fact]
     public void Control_c_declines()
     {
         _console.Type("y").ControlC();

@@ -37,7 +37,7 @@ Type yes to save it:
 - `Removed connection 'clientA_dev'.`
 - `The developer cancelled. Nothing was changed.`
 - `The developer did not answer in time. Nothing was changed.`
-- `The window is still open on the developer's computer. When they finish, list_connections will show the change. Do not ask again.`
+- `The window is still open on the developer's computer. Do not ask again. When they finish, list_connections will show the change.`
 - `Another confirmation window is open. Try again when the developer finishes.`
 - `Connection 'clientA_dev' already exists. Set replace to true to replace it.`
 - `The window could not be opened. Ask the developer to run: dbrouter connections add ...`

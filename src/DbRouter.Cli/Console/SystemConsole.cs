@@ -13,6 +13,16 @@ public sealed class SystemConsole : IConsole
 
     public IDisposable CaptureControlC() => new ControlCCapture();
 
+    public bool KeyAvailable => Console.KeyAvailable;
+
+    public void DiscardPendingKeys()
+    {
+        while (Console.KeyAvailable)
+        {
+            Console.ReadKey(intercept: true);
+        }
+    }
+
     public ConsoleKeyInfo ReadKey() => Console.ReadKey(intercept: true);
 
     private sealed class ControlCCapture : IDisposable

@@ -15,6 +15,12 @@ public interface IConsole
     /// <summary>Until disposed, Ctrl+C is read as a key instead of ending the program.</summary>
     IDisposable CaptureControlC();
 
+    /// <summary>Whether <see cref="ReadKey"/> would answer at once.</summary>
+    bool KeyAvailable { get; }
+
+    /// <summary>Drops the keys typed so far.</summary>
+    void DiscardPendingKeys();
+
     /// <summary>Reads one key without echo.</summary>
     ConsoleKeyInfo ReadKey();
 }

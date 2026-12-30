@@ -38,6 +38,16 @@ public class ServeOptionsTests
             _cli.Served);
     }
 
+    [Fact]
+    public async Task Management_is_off_unless_asked_for()
+    {
+        await _cli.RunAsync(Serve);
+        Assert.False(_cli.Served!.Manage);
+
+        Assert.Equal(ExitCodes.Success, await _cli.RunAsync(Serve + " --manage --confirm-timeout 30"));
+        Assert.Equal((true, 30), (_cli.Served.Manage, _cli.Served.ConfirmTimeoutSeconds));
+    }
+
     [Theory]
     [InlineData("serve --profile companyA", "--store")]
     [InlineData("serve --store windows", "--profile")]
@@ -51,6 +61,8 @@ public class ServeOptionsTests
     [InlineData(Serve + " --max-cell-chars 9", "--max-cell-chars must be")]
     [InlineData(Serve + " --max-binary-bytes -1", "--max-binary-bytes must be")]
     [InlineData(Serve + " --max-concurrency many", "--max-concurrency must be")]
+    [InlineData(Serve + " --manage --read-only", "--manage cannot be used with --read-only.")]
+    [InlineData(Serve + " --manage --confirm-timeout 29", "--confirm-timeout must be a whole number from 30 to 3600.")]
     [InlineData(Serve + " --unknown", "")]
     public async Task Wrong_configuration_does_not_start(string commandLine, string message)
     {

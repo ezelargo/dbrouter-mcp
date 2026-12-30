@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using DbRouter.Cli.Console;
 
 namespace DbRouter.TestSupport;
@@ -5,21 +6,52 @@ namespace DbRouter.TestSupport;
 /// <summary>A terminal with scripted keys and captured output.</summary>
 public sealed class FakeConsole : IConsole
 {
-    private readonly Queue<ConsoleKeyInfo> _keys = new();
+    private readonly ConcurrentQueue<ConsoleKeyInfo> _keys = new();
+    private int _early;
     private readonly StringWriter _out = new() { NewLine = "\n" };
     private readonly StringWriter _error = new() { NewLine = "\n" };
 
     public TextWriter Out => _out;
 
-    public TextWriter Error => _error;
+    public FakeConsole() => Error = TextWriter.Synchronized(_error);
+
+    public TextWriter Error { get; }
 
     public bool IsInteractive { get; set; } = true;
 
     public string OutText => _out.ToString();
 
-    public string ErrorText => _error.ToString();
+    /// <summary>Safe to read while the program writes.</summary>
+    public string ErrorText
+    {
+        get
+        {
+            // The synchronized writer locks itself.
+            lock (Error)
+            {
+                return _error.ToString();
+            }
+        }
+    }
 
     public int PendingKeys => _keys.Count;
+
+    public bool KeyAvailable => _keys.Count > 0;
+
+    /// <summary>Marks what was typed so far as typed before the program was ready to read it.</summary>
+    public FakeConsole BeforeReady()
+    {
+        _early = _keys.Count;
+        return this;
+    }
+
+    public void DiscardPendingKeys()
+    {
+        for (; _early > 0; _early--)
+        {
+            _keys.TryDequeue(out _);
+        }
+    }
 
     /// <summary>Types text; '\b' is Backspace.</summary>
     public FakeConsole Type(string text)
