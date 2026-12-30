@@ -112,8 +112,8 @@ connections without showing secrets.
 **Independent Test**: add a connection, remove it after confirming, and check it is gone from
 Windows Credential Manager and from the list.
 
-- [ ] T030 [P] [US2] Write tests for `connections remove` (shows what will be deleted, confirm removes, decline gives 3, `--yes`, unknown name gives 1 and lists existing connections, invalid entries with a valid connection name can be removed, missing `--profile` gives 2, unknown profile gives 1 and lists profiles) in `tests/DbRouter.Cli.Tests/ConnectionsRemoveCommandTests.cs`
-- [ ] T031 [US2] Implement `connections remove` and register it in `src/DbRouter.Cli/Commands/ConnectionsRemoveCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-010, FR-014
+- [x] T030 [P] [US2] Write tests for `connections remove` (shows what will be deleted, confirm removes, decline gives 3, `--yes`, unknown name gives 1 and lists existing connections, invalid entries with a valid connection name can be removed, missing `--profile` gives 2, unknown profile gives 1 and lists profiles) in `tests/DbRouter.Cli.Tests/ConnectionsRemoveCommandTests.cs`
+- [x] T031 [US2] Implement `connections remove` and register it in `src/DbRouter.Cli/Commands/ConnectionsRemoveCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-010, FR-014
 
 **Checkpoint**: User Stories 1 and 2 work independently.
 

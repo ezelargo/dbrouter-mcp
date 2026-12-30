@@ -17,6 +17,7 @@ public static class CliApp
             {
                 ConnectionsAddCommand.Build(services),
                 ConnectionsListCommand.Build(services),
+                ConnectionsRemoveCommand.Build(services),
             },
         };
 

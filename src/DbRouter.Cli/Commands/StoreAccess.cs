@@ -1,3 +1,4 @@
+using DbRouter.Cli.Output;
 using DbRouter.Core.Connections;
 using DbRouter.Core.Names;
 using DbRouter.Core.Stores;
@@ -22,10 +23,19 @@ internal static class StoreAccess
         CliServices services, Name profile, CancellationToken cancellationToken) =>
         Check(services, await services.Store.ReadProfileAsync(profile, null, cancellationToken));
 
+    /// <summary>Every entry in the namespace, malformed ones included.</summary>
+    public static async Task<IReadOnlyList<StoredConnection>> ReadAllAsync(
+        CliServices services, CancellationToken cancellationToken) =>
+        Check(services, await services.Store.EnumerateAllAsync(cancellationToken));
+
+    /// <summary>Connection names on one line, safe to print even when invalid.</summary>
+    public static string Names(IEnumerable<StoredConnection> entries) =>
+        string.Join(", ", entries.Select(e => TableWriter.Clean(e.Target.ConnectionText)));
+
     public static async Task ReportUnknownProfileAsync(
         CliServices services, Name profile, CancellationToken cancellationToken)
     {
-        var entries = Check(services, await services.Store.EnumerateAllAsync(cancellationToken));
+        var entries = await ReadAllAsync(services, cancellationToken);
         var profiles = entries
             .Select(e => e.Target.Profile)
             .OfType<Name>()

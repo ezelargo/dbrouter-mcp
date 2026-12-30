@@ -31,6 +31,17 @@ internal sealed class CliHarness
             TestContext.Current.CancellationToken);
     }
 
+    /// <summary>Stores connections through the real command.</summary>
+    public async Task GivenAsync(string profile, params string[] names)
+    {
+        foreach (var name in names)
+        {
+            Assert.Equal(
+                ExitCodes.Success,
+                await RunAsync($"connections add {name} --profile {profile} --env dev", c => c.Answer(Secret)));
+        }
+    }
+
     public Task<int> RunAsync(string commandLine, Action<FakeConsole>? script = null) =>
         RunAsync(commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries), script);
 }
