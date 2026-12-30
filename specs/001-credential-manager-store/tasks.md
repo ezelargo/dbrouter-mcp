@@ -96,7 +96,7 @@ connections without showing secrets.
 
 ### Implementation for User Story 1
 
-- [ ] T026 [P] [US1] Implement a plain-text table writer in `src/DbRouter.Cli/Output/TableWriter.cs`
+- [x] T026 [P] [US1] Implement a plain-text table writer in `src/DbRouter.Cli/Output/TableWriter.cs`
 - [ ] T027 [US1] Implement `connections add` in `src/DbRouter.Cli/Commands/ConnectionsAddCommand.cs`, per contracts/cli.md and spec FR-006, FR-007, FR-008
 - [ ] T028 [US1] Implement `connections list` in `src/DbRouter.Cli/Commands/ConnectionsListCommand.cs`, per contracts/cli.md and spec FR-009, FR-016
 - [ ] T029 [US1] Register the `connections` command group with `add` and `list` in `src/DbRouter.Cli/Program.cs`
