@@ -60,8 +60,8 @@ and CLI plumbing that every command needs.
 
 ### SQL Server validation
 
-- [ ] T014 [P] Write tests for SQL Server validation (valid strings, aliases for server, missing server, garbage input, unknown keyword whose text must not appear in the result, server, database and user name read correctly, no connection opened) in `tests/DbRouter.Providers.SqlServer.Tests/SqlServerConnectionStringValidatorTests.cs`
-- [ ] T015 Implement `IEngineValidator` for SQL Server with `SqlConnectionStringBuilder` in `src/DbRouter.Providers.SqlServer/SqlServerConnectionStringValidator.cs`, per research.md R4
+- [x] T014 [P] Write tests for SQL Server validation (valid strings, aliases for server, missing server, garbage input, unknown keyword whose text must not appear in the result, server, database and user name read correctly, no connection opened) in `tests/DbRouter.Providers.SqlServer.Tests/SqlServerConnectionStringValidatorTests.cs`
+- [x] T015 Implement `IEngineValidator` for SQL Server with `SqlConnectionStringBuilder` in `src/DbRouter.Providers.SqlServer/SqlServerConnectionStringValidator.cs`, per research.md R4
 
 ### Windows Credential Manager store
 
