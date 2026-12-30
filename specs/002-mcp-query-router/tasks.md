@@ -33,8 +33,8 @@ quickstart.md; feature 001 implemented except its user story 5 (projects, `Name`
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [ ] T003 [P] Write tests for limit settings (defaults, accepted ranges, out-of-range rejected) in `tests/DbRouter.Core.Tests/QueryOptionsTests.cs`
-- [ ] T004 Implement limit settings in `src/DbRouter.Core/Queries/QueryOptions.cs`, per data-model.md Server settings.Max rows, Server settings.Timeout, Server settings.Max cell characters, Server settings.Max binary bytes, Server settings.Max concurrent calls and Server settings.Log SQL text
+- [x] T003 [P] Write tests for limit settings (defaults, accepted ranges, out-of-range rejected) in `tests/DbRouter.Core.Tests/QueryOptionsTests.cs`
+- [x] T004 Implement limit settings in `src/DbRouter.Core/Queries/QueryOptions.cs`, per data-model.md Server settings.Max rows, Server settings.Timeout, Server settings.Max cell characters, Server settings.Max binary bytes, Server settings.Max concurrent calls and Server settings.Log SQL text
 - [ ] T005 [P] Implement the result and error models in `src/DbRouter.Core/Queries/QueryResult.cs` and `src/DbRouter.Core/Queries/QueryError.cs`, per data-model.md Query result and data-model.md Error kinds
 - [ ] T006 Define the provider interface (read-only check, execute, list schemas, list tables, each taking a connection definition, the read-only flag and `QueryOptions`) and a provider registry by engine in `src/DbRouter.Core/Providers/IDatabaseProvider.cs` and `src/DbRouter.Core/Providers/ProviderRegistry.cs`
 - [ ] T007 [P] Write tests for the result table (cases copied from the original's behavior: headers, `-+-` separator, minimum width 10, `NULL`, row count line, no rows, rows affected; plus several result sets, truncation note with the configured value, cell cut, binary preview) in `tests/DbRouter.Core.Tests/ResultTableFormatterTests.cs`
