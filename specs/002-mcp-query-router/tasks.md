@@ -24,7 +24,7 @@ quickstart.md; feature 001 implemented except its user story 5 (projects, `Name`
 
 ## Phase 1: Setup
 
-- [ ] T001 Add `ModelContextProtocol` 2.5.0, `Microsoft.Extensions.Hosting` 10.0.16, `Microsoft.SqlServer.TransactSql.ScriptDom` 180.154.0 and `Testcontainers.MsSql` 4.17.0 to `Directory.Packages.props`, and reference them from `src/DbRouter.Cli/DbRouter.Cli.csproj`, `src/DbRouter.Providers.SqlServer/DbRouter.Providers.SqlServer.csproj` and `tests/DbRouter.Providers.SqlServer.Tests/DbRouter.Providers.SqlServer.Tests.csproj` as plan.md describes
+- [x] T001 Add `ModelContextProtocol` 2.5.0, `Microsoft.Extensions.Hosting` 10.0.16, `Microsoft.SqlServer.TransactSql.ScriptDom` 180.154.0 and `Testcontainers.MsSql` 4.17.0 to `Directory.Packages.props`, and reference them from `src/DbRouter.Cli/DbRouter.Cli.csproj`, `src/DbRouter.Providers.SqlServer/DbRouter.Providers.SqlServer.csproj` and `tests/DbRouter.Providers.SqlServer.Tests/DbRouter.Providers.SqlServer.Tests.csproj` as plan.md describes
 - [ ] T002 Create the Docker SQL Server test fixture (starts one container per test run, skips the tests with a clear reason when Docker is unavailable, creates test databases and a `qs_scratch` table, keeps the generated password only in memory) in `tests/DbRouter.Providers.SqlServer.Tests/Infrastructure/SqlServerFixture.cs`
 
 ---
