@@ -1,5 +1,6 @@
 using System.CommandLine;
 using System.CommandLine.Parsing;
+using DbRouter.Cli.Commands;
 using DbRouter.Core.Stores;
 
 namespace DbRouter.Cli;
@@ -10,7 +11,13 @@ public static class CliApp
     public const string NotWindows = "Windows Credential Manager is only available on Windows.";
 
     public static RootCommand Build(CliServices services) =>
-        new("Gives an AI agent access to many databases from one MCP server.");
+        new("Gives an AI agent access to many databases from one MCP server.")
+        {
+            new Command("connections", "Manage stored connections.")
+            {
+                ConnectionsAddCommand.Build(services),
+            },
+        };
 
     public static async Task<int> RunAsync(
         CliServices services, string[] args, CancellationToken cancellationToken = default)
