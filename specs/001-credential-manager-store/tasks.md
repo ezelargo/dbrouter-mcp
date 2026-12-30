@@ -171,7 +171,7 @@ load; the connections exist and no sentinel appears in any output.
 
 - [x] T037 Write the secret-leak test: run every command, success and failure paths, with a sentinel connection string and assert no fragment of it appears in stdout or stderr, in `tests/DbRouter.Cli.Tests/SecretLeakTests.cs` (spec FR-015, SC-003)
 - [x] T038 [P] Write a Windows-only test that lists 100 stored connections under `DBRouterTest:` in under 2 seconds and cleans up, in `tests/DbRouter.Stores.WindowsCredentialManager.Tests/ListPerformanceTests.cs` (spec SC-004)
-- [ ] T039 [P] Update `docs/DESIGN.md` (secret stores decided: Credential Manager and AWS, one per instance; entry layout; single `dbrouter` executable; .NET 10; resolved open questions) and add build and usage instructions to `README.md`
+- [x] T039 [P] Update `docs/DESIGN.md` (secret stores decided: Credential Manager and AWS, one per instance; entry layout; single `dbrouter` executable; .NET 10; resolved open questions) and add build and usage instructions to `README.md`
 - [ ] T040 Run `dotnet list package --vulnerable --include-transitive`; it MUST report nothing for shipped projects, or each exception is recorded in plan.md with a reason
 - [ ] T041 Run the quickstart.md scenarios with the maintainer and record the result in `specs/001-credential-manager-store/quickstart.md`
 - [x] T042 [P] Write a test that every command using the Windows store fails with exit code 1 and the message from contracts/cli.md (Platform) when the platform check reports a non-Windows system, using an injectable platform check, in `tests/DbRouter.Cli.Tests/PlatformTests.cs`
