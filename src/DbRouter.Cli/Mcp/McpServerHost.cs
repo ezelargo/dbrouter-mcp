@@ -1,0 +1,53 @@
+using System.Reflection;
+using DbRouter.Core.Providers;
+using DbRouter.Core.Routing;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using ModelContextProtocol.Protocol;
+
+namespace DbRouter.Cli.Mcp;
+
+/// <summary>Runs the MCP server on standard input and output until the agent closes it.</summary>
+public static class McpServerHost
+{
+    // Codex reads the first 512 characters, so the text stays under that.
+    private const string Instructions =
+        "Gives access to many databases by connection name. Call list_connections to see the names, their tenant "
+        + "(client), environment and access, then pass a name to the other tools. Check the environment before changing "
+        + "data. Connections and their passwords are managed outside this server; never ask for a connection string.";
+
+    public static async Task<int> RunAsync(
+        CliServices services, ServerSettings settings, CancellationToken cancellationToken)
+    {
+        // Empty on purpose: the default builder reads appsettings.json from the folder the agent
+        // runs in, which belongs to another project.
+        var builder = Host.CreateEmptyApplicationBuilder(new HostApplicationBuilderSettings { DisableDefaults = true });
+
+        // Standard output carries only the protocol.
+        builder.Logging.SetMinimumLevel(LogLevel.Warning);
+        builder.Logging.AddConsole(console => console.LogToStandardErrorThreshold = LogLevel.Trace);
+
+        builder.Services.AddSingleton(settings.Query);
+        builder.Services.AddSingleton(new ProviderRegistry(services.Providers));
+        builder.Services.AddSingleton(new ConnectionCatalog(
+            services.Store, services.Validators, settings.Profile, settings.Environment, settings.ReadOnly));
+        builder.Services.AddSingleton(_ => new ToolCallPipeline(settings.Query, services.Console.Error, TimeProvider.System));
+        builder.Services
+            .AddMcpServer(server =>
+            {
+                server.ServerInfo = new Implementation
+                {
+                    Name = "dbrouter",
+                    Version = Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "0.0.0",
+                };
+                server.ServerInstructions = Instructions;
+            })
+            .WithStdioServerTransport()
+            .WithTools<DbRouterTools>();
+
+        using var host = builder.Build();
+        await host.RunAsync(cancellationToken);
+        return ExitCodes.Success;
+    }
+}

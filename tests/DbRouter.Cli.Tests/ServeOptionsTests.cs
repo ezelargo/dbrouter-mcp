@@ -1,0 +1,62 @@
+using DbRouter.Cli.Mcp;
+using DbRouter.Core.Names;
+using DbRouter.Core.Queries;
+
+namespace DbRouter.Cli.Tests;
+
+public class ServeOptionsTests
+{
+    private const string Serve = "serve --store windows --profile companyA";
+
+    private readonly CliHarness _cli = new();
+
+    [Fact]
+    public async Task Minimum_configuration_uses_the_defaults()
+    {
+        Assert.Equal(ExitCodes.Success, await _cli.RunAsync(Serve));
+        Assert.Equal(new ServerSettings { Profile = Name.Create("companyA") }, _cli.Served);
+        Assert.Empty(_cli.Console.OutText);
+    }
+
+    [Fact]
+    public async Task Every_setting_is_read()
+    {
+        Assert.Equal(
+            ExitCodes.Success,
+            await _cli.RunAsync(Serve + " --env prod --read-only --max-rows 1 --timeout 2 --max-cell-chars 30 --max-binary-bytes 0 --max-concurrency 5 --log-sql"));
+        Assert.Equal(
+            new ServerSettings
+            {
+                Profile = Name.Create("companyA"),
+                Environment = Name.Create("prod"),
+                ReadOnly = true,
+                Query = new QueryOptions
+                {
+                    MaxRows = 1, TimeoutSeconds = 2, MaxCellChars = 30, MaxBinaryBytes = 0, MaxConcurrency = 5, LogSql = true,
+                },
+            },
+            _cli.Served);
+    }
+
+    [Theory]
+    [InlineData("serve --profile companyA", "--store")]
+    [InlineData("serve --store windows", "--profile")]
+    [InlineData("serve --store other --profile companyA", "Not a known store. Use windows.")]
+    [InlineData("serve --store windows --profile a:b", "Not a valid value for --profile.")]
+    [InlineData(Serve + " --env a:b", "Not a valid value for --env.")]
+    [InlineData(Serve + " --max-rows 0", "--max-rows must be a whole number from 1 to 100000.")]
+    [InlineData(Serve + " --max-rows 100001", "--max-rows must be")]
+    [InlineData(Serve + " --timeout 0", "--timeout must be a whole number from 1 to 3600.")]
+    [InlineData(Serve + " --timeout 1.5", "--timeout must be")]
+    [InlineData(Serve + " --max-cell-chars 9", "--max-cell-chars must be")]
+    [InlineData(Serve + " --max-binary-bytes -1", "--max-binary-bytes must be")]
+    [InlineData(Serve + " --max-concurrency many", "--max-concurrency must be")]
+    [InlineData(Serve + " --unknown", "")]
+    public async Task Wrong_configuration_does_not_start(string commandLine, string message)
+    {
+        Assert.Equal(ExitCodes.InvalidUsage, await _cli.RunAsync(commandLine));
+        Assert.Contains(message, _cli.Console.ErrorText, StringComparison.Ordinal);
+        Assert.Empty(_cli.Console.OutText);
+        Assert.Null(_cli.Served);
+    }
+}

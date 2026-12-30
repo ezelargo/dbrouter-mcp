@@ -1,3 +1,4 @@
+using DbRouter.Cli.Mcp;
 using DbRouter.Providers.SqlServer;
 using DbRouter.TestSupport;
 
@@ -14,6 +15,9 @@ internal sealed class CliHarness
 
     public bool IsWindows { get; set; } = true;
 
+    /// <summary>What <c>serve</c> was asked to run; the server itself is not started.</summary>
+    public ServerSettings? Served { get; private set; }
+
     /// <summary>Runs one command with a fresh console, prepared by <paramref name="script"/>.</summary>
     public Task<int> RunAsync(string[] args, Action<FakeConsole>? script = null)
     {
@@ -26,6 +30,11 @@ internal sealed class CliHarness
                 Store = Store,
                 Validators = [new SqlServerConnectionStringValidator()],
                 IsWindows = IsWindows,
+                Serve = (_, settings, _) =>
+                {
+                    Served = settings;
+                    return Task.FromResult(ExitCodes.Success);
+                },
             },
             args,
             TestContext.Current.CancellationToken);

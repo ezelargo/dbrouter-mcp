@@ -1,6 +1,8 @@
 using DbRouter.Cli.Console;
+using DbRouter.Cli.Mcp;
 using DbRouter.Core.Connections;
 using DbRouter.Core.Engines;
+using DbRouter.Core.Providers;
 using DbRouter.Core.Stores;
 
 namespace DbRouter.Cli;
@@ -13,6 +15,12 @@ public sealed class CliServices
     public required IConnectionStore Store { get; init; }
 
     public required IReadOnlyList<IEngineValidator> Validators { get; init; }
+
+    /// <summary>What runs queries; only the server needs it.</summary>
+    public IReadOnlyList<IDatabaseProvider> Providers { get; init; } = [];
+
+    /// <summary>Runs the MCP server until the agent closes it.</summary>
+    public Func<CliServices, ServerSettings, CancellationToken, Task<int>> Serve { get; init; } = McpServerHost.RunAsync;
 
     /// <summary>Whether the operating system has the Windows store.</summary>
     public required bool IsWindows { get; init; }

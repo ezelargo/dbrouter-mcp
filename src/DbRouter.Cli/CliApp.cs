@@ -25,6 +25,7 @@ public static class CliApp
                 ProfilesRemoveCommand.Build(services),
             },
             PurgeCommand.Build(services),
+            ServeCommand.Build(services),
         };
 
     public static async Task<int> RunAsync(

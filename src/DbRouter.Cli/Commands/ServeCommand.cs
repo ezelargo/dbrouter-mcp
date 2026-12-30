@@ -1,0 +1,90 @@
+using System.CommandLine;
+using System.Globalization;
+using DbRouter.Cli.Mcp;
+using DbRouter.Core.Queries;
+
+namespace DbRouter.Cli.Commands;
+
+/// <summary><c>dbrouter serve</c>.</summary>
+internal static class ServeCommand
+{
+    private const string WindowsStore = "windows";
+
+    public static Command Build(CliServices services)
+    {
+        var store = new Option<string>("--store")
+        {
+            Description = $"Where the connections are stored: {WindowsStore}.",
+            Required = true,
+            CustomParser = result =>
+            {
+                if (!result.Tokens[0].Value.Equals(WindowsStore, StringComparison.OrdinalIgnoreCase))
+                {
+                    result.AddError($"Not a known store. Use {WindowsStore}.");
+                }
+
+                return WindowsStore;
+            },
+        };
+        var profile = CommonOptions.Profile();
+        var environment = CommonOptions.EnvironmentFilter();
+        var readOnly = Switch("--read-only", "Make every connection read-only, whatever its own setting.");
+        var maxRows = Number("--max-rows", "Rows returned per result set.", QueryOptions.MaxRowsLimit);
+        var timeout = Number("--timeout", "Seconds allowed per tool call.", QueryOptions.TimeoutLimit);
+        var maxCellChars = Number("--max-cell-chars", "Characters shown per value.", QueryOptions.MaxCellCharsLimit);
+        var maxBinaryBytes = Number("--max-binary-bytes", "Bytes shown per binary value.", QueryOptions.MaxBinaryBytesLimit);
+        var maxConcurrency = Number("--max-concurrency", "Tool calls running at the same time.", QueryOptions.MaxConcurrencyLimit);
+        var logSql = Switch("--log-sql", "Write the SQL text to the log. It can hold private data.");
+
+        var command = new Command("serve", "Run the MCP server for one profile. The agent starts it; it is not for typing.")
+        {
+            store, profile, environment, readOnly, maxRows, timeout, maxCellChars, maxBinaryBytes, maxConcurrency, logSql,
+        };
+        command.SetAction(async (result, cancellationToken) =>
+        {
+            if (!StoreAccess.IsAvailable(services))
+            {
+                return ExitCodes.Failed;
+            }
+
+            var settings = new ServerSettings
+            {
+                Profile = result.GetRequiredValue(profile),
+                Environment = result.GetValue(environment),
+                ReadOnly = result.GetValue(readOnly),
+                Query = new QueryOptions
+                {
+                    MaxRows = result.GetValue(maxRows),
+                    TimeoutSeconds = result.GetValue(timeout),
+                    MaxCellChars = result.GetValue(maxCellChars),
+                    MaxBinaryBytes = result.GetValue(maxBinaryBytes),
+                    MaxConcurrency = result.GetValue(maxConcurrency),
+                    LogSql = result.GetValue(logSql),
+                },
+            };
+            return await services.Serve(services, settings, cancellationToken);
+        });
+        return command;
+    }
+
+    private static Option<bool> Switch(string name, string description) =>
+        new(name) { Description = description, Arity = ArgumentArity.Zero };
+
+    private static Option<int> Number(string name, string description, Limit limit) => new(name)
+    {
+        Description = description,
+        DefaultValueFactory = _ => limit.Default,
+        CustomParser = result =>
+        {
+            if (int.TryParse(result.Tokens[0].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var value)
+                && limit.Accepts(value))
+            {
+                return value;
+            }
+
+            result.AddError(string.Create(
+                CultureInfo.InvariantCulture, $"{name} must be a whole number from {limit.Min} to {limit.Max}."));
+            return limit.Default;
+        },
+    };
+}
