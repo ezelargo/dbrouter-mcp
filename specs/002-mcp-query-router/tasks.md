@@ -111,7 +111,7 @@ is unchanged.
 - [x] T032 [P] Write the load test: 24 databases in the Docker SQL Server, the same query alone and then 24 at once through the tool layer, each within 10% plus 50 ms of its solo time, in `tests/DbRouter.Providers.SqlServer.Tests/LoadTests.cs` (spec SC-006)
 - [x] T033 [P] Update `docs/DESIGN.md` (execution model, read-only layers and read-only instances, tracing, limits, environment filter) and `README.md` (registering instances per profile and per environment in Claude Code and Codex; check whether Codex supports project-level MCP configuration and document the result)
 - [x] T034 Run `dotnet list package --vulnerable --include-transitive`; nothing for shipped projects, test-only findings recorded in plan.md with a reason
-- [ ] T035 Run the quickstart.md scenarios with the maintainer and record the result in `specs/002-mcp-query-router/quickstart.md`
+- [x] T035 Run the quickstart.md scenarios with the maintainer and record the result in `specs/002-mcp-query-router/quickstart.md`
 
 ---
 

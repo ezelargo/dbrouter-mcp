@@ -15,7 +15,7 @@ implementation are committed together.
 - [x] T007 Add `--manage` and `--confirm-timeout` to `serve` (refused with `--read-only`; tools offered only with `--manage`) with option and process tests, per spec FR-001, FR-002
 - [x] T008 Extend the secret-leak tests to every management path, per spec SC-002, SC-003
 - [x] T009 [P] Update `README.md` and `docs/DESIGN.md`
-- [ ] T010 Run the vulnerability check, and quickstart scenarios 1 to 7 with the maintainer in Claude Code and Codex
+- [x] T010 Run the vulnerability check, and quickstart scenarios 1 to 7 with the maintainer in Claude Code and Codex
 
 ## Stage 6: migration
 
