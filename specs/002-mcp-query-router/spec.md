@@ -144,6 +144,7 @@ connections and refuses the other's names.
   and nothing outside it.
 - **FR-004**: The server MUST expose exactly four tools: `list_connections`, `execute_sql`,
   `list_schemas` and `list_tables`. Their number MUST NOT depend on the number of connections.
+  Feature 004 may add a fixed set of management tools when they are turned on.
 - **FR-005**: `list_connections` MUST return, for each connection, its name, tenant, engine,
   environment, read-only flag and availability (with the reason when unavailable), and nothing
   secret. An optional tenant argument MUST limit the list to that tenant.
@@ -178,8 +179,9 @@ connections and refuses the other's names.
   on the next tool call, without restarting the agent session.
 - **FR-017**: All logging MUST go to standard error; standard output MUST carry only the MCP
   protocol.
-- **FR-018**: Tools MUST NOT accept or return secrets, and MUST NOT add, change or remove stored
-  connections.
+- **FR-018**: Tools MUST NOT accept or return secrets. The tools of this feature MUST NOT add,
+  change or remove stored connections; optional management tools, off by default, are defined in
+  feature 004.
 - **FR-019**: Several server instances, with different profiles or different environment filters,
   MUST be able to run at the same time without affecting each other.
 - **FR-020**: Every database connection MUST identify itself to the database with an application

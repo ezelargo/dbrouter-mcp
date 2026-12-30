@@ -163,7 +163,7 @@ load; the connections exist and no sentinel appears in any output.
 - [ ] T047 [US5] Implement `migrate scan` in `src/DbRouter.Cli/Commands/MigrateScanCommand.cs` and register the `migrate` group in `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-020, FR-022
 - [ ] T048 [P] [US5] Write tests for `connections add --from-config` (string copied exactly, no prompt, works with redirected input, validation, duplicate and `--replace` rules unchanged, `--scope` and `--variable` needed only when ambiguous, unknown entry lists entries, entry without connection string gives 1, file unchanged) in `tests/DbRouter.Cli.Tests/ConnectionsAddFromConfigTests.cs`, and extend `tests/DbRouter.Cli.Tests/SecretLeakTests.cs` to `migrate scan` and `--from-config`
 - [ ] T049 [US5] Implement `--from-config`, `--entry`, `--scope` and `--variable` in `src/DbRouter.Cli/Commands/ConnectionsAddCommand.cs`, per contracts/cli.md and spec FR-021
-- [ ] T050 [US5] Write the migration skill in `skills/dbrouter-migrate/SKILL.md` (English, generic examples; steps: ask for the path of the `dbrouter` executable, the file, the profile and which environments are production, run `migrate scan --json`, propose profile, tenant, environment and name per entry keeping valid existing names, wait for approval, run `connections add --from-config` per entry with `--writable` only where approved, run `connections list`, print the new MCP configuration per environment with the executable's full path and `--read-only` on production, list the old entries to delete and remind that backups of the file may hold passwords; rules: never open or print the configuration file, never use `--replace` without explicit approval for that connection), per spec FR-023; write a test that every `dbrouter` command line in the skill parses against the real command definitions, in `tests/DbRouter.Cli.Tests/MigrationSkillTests.cs`; and add a README section on installing it for Claude Code and Codex
+- [ ] T050 [US5] **Superseded by feature 004 (management from the MCP server); do not implement.** Write the migration skill in `skills/dbrouter-migrate/SKILL.md` (English, generic examples; steps: ask for the path of the `dbrouter` executable, the file, the profile and which environments are production, run `migrate scan --json`, propose profile, tenant, environment and name per entry keeping valid existing names, wait for approval, run `connections add --from-config` per entry with `--writable` only where approved, run `connections list`, print the new MCP configuration per environment with the executable's full path and `--read-only` on production, list the old entries to delete and remind that backups of the file may hold passwords; rules: never open or print the configuration file, never use `--replace` without explicit approval for that connection), per spec FR-023; write a test that every `dbrouter` command line in the skill parses against the real command definitions, in `tests/DbRouter.Cli.Tests/MigrationSkillTests.cs`; and add a README section on installing it for Claude Code and Codex
 
 ---
 
@@ -189,9 +189,9 @@ The maintainer validates each stage before the next one starts.
 | 1. Store and list connections | 001 T001-T029 |
 | 2. Remove connections and close the store | 001 T030-T042 |
 | 3. MCP server with read-only enforcement | 002 T001-T026 |
-| 4. Complete the MCP server | 002 T027-T035 |
+| 4. Complete the MCP server and manage connections from the agent | 002 T027-T035, and feature 004 once its spec, plan and tasks are approved |
 | 5. AWS store | 003 T001-T023 |
-| 6. Migration skill | 001 T043-T050, then repeat the checks of T040 and quickstart scenario 7 |
+| 6. Migration from the agent | 001 T043-T049 and the migration tools of feature 004 (they replace T050), then repeat the checks of T040 and quickstart scenario 7 |
 
 ### Phase Dependencies
 

@@ -297,6 +297,9 @@ profile with the right strings, and no sentinel appears in any output.
 
 ### Session 2026-12-30 (migration)
 
+- Q (2026-12-31): Is a skill needed? → A: No. The guided migration of FR-023 is offered by the MCP
+  server itself through the management tools of feature 004, with the same rules; it works the same
+  from Claude Code and Codex. Where user story 5 says "skill", read "management tools".
 - Q: Import command or guided migration? → A: An agent skill that proposes names and mapping,
   backed by a scan without passwords and a copy straight from the old entry, so passwords never
   reach the agent (FR-020 to FR-023).

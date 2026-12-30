@@ -12,7 +12,7 @@ Feature: [spec.md](./spec.md) · Contract: [contracts/mcp-tools.md](./contracts/
 ## Scenarios
 
 1. **Register** the server for profile `qs` in Claude Code or Codex as shown in the contract;
-   start a new agent session.
+   start a new agent session. Run the scenarios in both agents; every tool must work in each.
 2. **List (US1)**: ask the agent to list connections → `qs_ro` and `qs_rw` with their access.
 3. **Query (US1)**: ask for `SELECT TOP 5 name FROM sys.tables` on each → a table like the
    original server's.
