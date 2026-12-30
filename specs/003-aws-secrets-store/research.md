@@ -101,6 +101,10 @@ tools and their rules).
 - **Expired-session tests**: done at unit level with a fake credential source that raises the
   SDK's SSO-expired error, because the emulator does not model SSO.
 
+- **End to end** (2026-12-30): one test runs the real program with a secret in Moto and a real SQL
+  Server in Docker, including a password changed in both. Only a real AWS account can check the SSO
+  login, its permissions and KMS keys (T023).
+
 ## R6. Store abstraction change
 
 - **Decision**: split feature 001's store contract into `IConnectionSource` (read a profile's

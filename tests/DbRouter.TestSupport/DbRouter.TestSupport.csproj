@@ -11,6 +11,7 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DbRouter.Cli.Tests" />
+    <InternalsVisibleTo Include="DbRouter.Providers.SqlServer.Tests" />
     <InternalsVisibleTo Include="DbRouter.Stores.AwsSecretsManager.Tests" />
   </ItemGroup>
 </Project>
