@@ -65,9 +65,9 @@ and CLI plumbing that every command needs.
 
 ### Windows Credential Manager store
 
-- [ ] T016 Implement the Win32 credential API bindings (`CredWriteW`, `CredReadW`, `CredEnumerateW`, `CredDeleteW`, `CredFree`, `CREDENTIALW`) with `LibraryImport` in `src/DbRouter.Stores.WindowsCredentialManager/Interop/CredentialApi.cs`, per research.md R2
-- [ ] T017 Implement `WindowsCredentialStore` (generic type, local-machine persistence, user name, comment, namespace from the constructor, Windows check, errors mapped to fixed messages without content) in `src/DbRouter.Stores.WindowsCredentialManager/WindowsCredentialStore.cs`, per data-model.md Credential Manager entry.Type, Credential Manager entry.Persistence, Credential Manager entry.User name and Credential Manager entry.Comment
-- [ ] T018 Write Windows-only integration tests under the `DBRouterTest:` namespace (write, read, overwrite, delete, enumerate, case-insensitive lookup, comment and persistence values, an entry outside the namespace stays untouched, cleanup of everything created) in `tests/DbRouter.Stores.WindowsCredentialManager.Tests/WindowsCredentialStoreTests.cs`
+- [x] T016 Implement the Win32 credential API bindings (`CredWriteW`, `CredReadW`, `CredEnumerateW`, `CredDeleteW`, `CredFree`, `CREDENTIALW`) with `LibraryImport` in `src/DbRouter.Stores.WindowsCredentialManager/Interop/CredentialApi.cs`, per research.md R2
+- [x] T017 Implement `WindowsCredentialStore` (generic type, local-machine persistence, user name, comment, namespace from the constructor, Windows check, errors mapped to fixed messages without content) in `src/DbRouter.Stores.WindowsCredentialManager/WindowsCredentialStore.cs`, per data-model.md Credential Manager entry.Type, Credential Manager entry.Persistence, Credential Manager entry.User name and Credential Manager entry.Comment
+- [x] T018 Write Windows-only integration tests under the `DBRouterTest:` namespace (write, read, overwrite, delete, enumerate, case-insensitive lookup, comment and persistence values, an entry outside the namespace stays untouched, cleanup of everything created) in `tests/DbRouter.Stores.WindowsCredentialManager.Tests/WindowsCredentialStoreTests.cs`
 
 ### CLI plumbing
 

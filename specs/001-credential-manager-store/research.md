@@ -26,8 +26,11 @@ Feature: [spec.md](./spec.md) · Plan: [plan.md](./plan.md) · Date: 2026-12-26
   - Generic credential blobs are limited to 2,560 bytes (`CRED_MAX_CREDENTIAL_BLOB_SIZE`). The
     whole serialized definition must fit; the CLI rejects anything larger before writing.
   - Comments are limited to 256 characters; "Managed by DB Router MCP" fits.
-  - Target names are case-insensitive in Credential Manager, which gives FR-005's case-insensitive
-    uniqueness for free. The original casing typed at `add` is kept for display.
+  - Target names are **not** unique ignoring case (found while implementing, 2026-12-30): Windows
+    can store two entries that differ only in casing, and enumerating shows just one of them. The
+    store therefore looks for an existing entry ignoring case before writing and reuses its casing,
+    and deletes every casing variant, so FR-005 holds and nothing stays hidden. The original casing
+    typed at `add` is kept for display.
   - `CredEnumerateW` with filter `DBRouter:*` returns only entries under the namespace.
   - `CRED_PERSIST_LOCAL_MACHINE` keeps the entry on this machine for this user and does not roam.
   - `CredWriteW` overwrites an existing target atomically, which implements `--replace`.
