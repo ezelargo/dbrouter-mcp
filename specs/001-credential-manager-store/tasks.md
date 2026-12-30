@@ -92,14 +92,14 @@ connections without showing secrets.
 ### Tests for User Story 1
 
 - [x] T024 [P] [US1] Write tests for `connections add` (success message, first connection creates the profile, existing profile casing reused when typed differently (FR-019), read-only by default, `--tenant` stored and optional, `--writable`, `--env` required, missing `--profile` gives 2, duplicate name in another case fails with 1 and suggests `--replace`, `--replace` declined gives 3 and changes nothing, `--replace --yes` overwrites, redirected input gives 2, invalid connection string gives the fixed message, too-large definition rejected, invalid names give 2, Ctrl+C writes nothing) in `tests/DbRouter.Cli.Tests/ConnectionsAddCommandTests.cs`
-- [ ] T025 [P] [US1] Write tests for `connections list` (columns and values including tenant, `--tenant` filter ignoring case, missing `--profile` gives 2, invalid entries shown with reason only, `--details` adds only server and database, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ConnectionsListCommandTests.cs`
+- [x] T025 [P] [US1] Write tests for `connections list` (columns and values including tenant, `--tenant` filter ignoring case, missing `--profile` gives 2, invalid entries shown with reason only, `--details` adds only server and database, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ConnectionsListCommandTests.cs`
 
 ### Implementation for User Story 1
 
 - [x] T026 [P] [US1] Implement a plain-text table writer in `src/DbRouter.Cli/Output/TableWriter.cs`
 - [x] T027 [US1] Implement `connections add` in `src/DbRouter.Cli/Commands/ConnectionsAddCommand.cs`, per contracts/cli.md and spec FR-006, FR-007, FR-008
-- [ ] T028 [US1] Implement `connections list` in `src/DbRouter.Cli/Commands/ConnectionsListCommand.cs`, per contracts/cli.md and spec FR-009, FR-016
-- [ ] T029 [US1] Register the `connections` command group with `add` and `list` in `src/DbRouter.Cli/Program.cs`
+- [x] T028 [US1] Implement `connections list` in `src/DbRouter.Cli/Commands/ConnectionsListCommand.cs`, per contracts/cli.md and spec FR-009, FR-016
+- [x] T029 [US1] Register the `connections` command group with `add` and `list` in `src/DbRouter.Cli/Program.cs`
 
 **Checkpoint**: User Story 1 works on its own (MVP).
 

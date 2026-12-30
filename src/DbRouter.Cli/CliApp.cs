@@ -16,6 +16,7 @@ public static class CliApp
             new Command("connections", "Manage stored connections.")
             {
                 ConnectionsAddCommand.Build(services),
+                ConnectionsListCommand.Build(services),
             },
         };
 
