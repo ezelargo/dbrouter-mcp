@@ -71,7 +71,7 @@ and CLI plumbing that every command needs.
 
 ### CLI plumbing
 
-- [ ] T019 [P] Implement the console abstraction (stdout, stderr, key reading, redirected-input and interactive checks) in `src/DbRouter.Cli/Console/IConsole.cs` and `src/DbRouter.Cli/Console/SystemConsole.cs`
+- [x] T019 [P] Implement the console abstraction (stdout, stderr, key reading, redirected-input and interactive checks) in `src/DbRouter.Cli/Console/IConsole.cs` and `src/DbRouter.Cli/Console/SystemConsole.cs`
 - [ ] T020 [P] Create the shared test-support project `tests/DbRouter.TestSupport/` (referenced by every test project) with the fakes `InMemoryConnectionStore` and `FakeConsole` (scripted keys and answers, captured output)
 - [ ] T021 Write tests for the hidden prompt (nothing echoed, Backspace, Enter, Ctrl+C cancels) and for confirmations (`y`/`yes` in any case accept, anything else declines, no terminal without `--yes` fails) in `tests/DbRouter.Cli.Tests/PromptTests.cs`
 - [ ] T022 Implement the hidden prompt, confirmation helper and exit codes in `src/DbRouter.Cli/Console/HiddenPrompt.cs`, `src/DbRouter.Cli/Console/Confirmation.cs` and `src/DbRouter.Cli/ExitCodes.cs`, per research.md R5 and contracts/cli.md (Confirmation rules, Exit codes)
