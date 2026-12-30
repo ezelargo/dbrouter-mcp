@@ -48,8 +48,8 @@ and CLI plumbing that every command needs.
 
 ### Core model
 
-- [ ] T005 [P] Write tests for names (allowed characters, length limits, case-insensitive equality, original casing kept, hostile inputs such as `:`, spaces, control characters, Unicode look-alikes, empty) in `tests/DbRouter.Core.Tests/NameTests.cs`, per data-model.md Names
-- [ ] T006 Implement the name value type in `src/DbRouter.Core/Names/Name.cs`, per data-model.md Names; it is the type of data-model.md Connection definition.Profile, Connection definition.Connection name, Connection definition.Tenant and Connection definition.Environment
+- [x] T005 [P] Write tests for names (allowed characters, length limits, case-insensitive equality, original casing kept, hostile inputs such as `:`, spaces, control characters, Unicode look-alikes, empty) in `tests/DbRouter.Core.Tests/NameTests.cs`, per data-model.md Names
+- [x] T006 Implement the name value type in `src/DbRouter.Core/Names/Name.cs`, per data-model.md Names; it is the type of data-model.md Connection definition.Profile, Connection definition.Connection name, Connection definition.Tenant and Connection definition.Environment
 - [ ] T007 [P] Implement `ConnectionDefinition` and `Engine` in `src/DbRouter.Core/Connections/ConnectionDefinition.cs`, citing data-model.md Connection definition.Engine, Connection definition.Tenant, Connection definition.Environment, Connection definition.Read-only and Connection definition.Connection string; `ToString` MUST NOT include the connection string
 - [ ] T008 [P] Write tests for target names (format `DBRouter:<profile>:<connection>`, parse back, configurable namespace, malformed targets reported as malformed) in `tests/DbRouter.Core.Tests/TargetNameTests.cs`
 - [ ] T009 Implement target name formatting and parsing with a namespace parameter in `src/DbRouter.Core/Connections/TargetName.cs`, per data-model.md Credential Manager entry.Target name
