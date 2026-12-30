@@ -9,6 +9,7 @@
     <Project Path="tests/DbRouter.Cli.Tests/DbRouter.Cli.Tests.csproj" />
     <Project Path="tests/DbRouter.Core.Tests/DbRouter.Core.Tests.csproj" />
     <Project Path="tests/DbRouter.Providers.SqlServer.Tests/DbRouter.Providers.SqlServer.Tests.csproj" />
+    <Project Path="tests/DbRouter.TestSupport/DbRouter.TestSupport.csproj" />
     <Project Path="tests/DbRouter.Stores.WindowsCredentialManager.Tests/DbRouter.Stores.WindowsCredentialManager.Tests.csproj" />
   </Folder>
 </Solution>

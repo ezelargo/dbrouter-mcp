@@ -13,5 +13,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\DbRouter.Core\DbRouter.Core.csproj" />
+    <ProjectReference Include="..\DbRouter.TestSupport\DbRouter.TestSupport.csproj" />
   </ItemGroup>
 </Project>

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\DbRouter.Cli\DbRouter.Cli.csproj" />
+    <ProjectReference Include="..\..\src\DbRouter.Core\DbRouter.Core.csproj" />
+  </ItemGroup>
+</Project>
