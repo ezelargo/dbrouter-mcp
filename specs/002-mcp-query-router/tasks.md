@@ -8,7 +8,7 @@ description: "Task list for feature 002, MCP query router"
 **Input**: Design documents from `/specs/002-mcp-query-router/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/mcp-tools.md,
-quickstart.md; feature 001 fully implemented (projects, `Name`, `EntryReader`, `IConnectionSource`,
+quickstart.md; feature 001 implemented except its user story 5 (projects, `Name`, `EntryReader`, `IConnectionSource`,
 `IEngineValidator`, `InMemoryConnectionStore`, `FakeConsole`, `Program.cs`).
 
 **Tests**: Included (constitution principle VII; SC-003, SC-004, SC-006 need automated tests).

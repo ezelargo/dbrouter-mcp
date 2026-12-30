@@ -8,7 +8,7 @@ description: "Task list for feature 003, AWS Secrets Manager connection store"
 **Input**: Design documents from `/specs/003-aws-secrets-store/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/aws-store.md,
-quickstart.md; features 001 and 002 fully implemented (`IConnectionSource`, `EntryReader`,
+quickstart.md; features 001 (except its user story 5) and 002 implemented (`IConnectionSource`, `EntryReader`,
 `ConnectionCatalog`, `ServeCommand`, `ConnectionsListCommand`, `ToolCallPipeline`, secret-leak
 test).
 
