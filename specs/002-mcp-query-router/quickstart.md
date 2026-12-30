@@ -31,4 +31,9 @@ Feature: [spec.md](./spec.md) · Contract: [contracts/mcp-tools.md](./contracts/
 10. **No leaks (SC-004)**: check the agent transcript and the server's stderr log; no connection
     string or password appears.
 
+## Result
+
+The maintainer tried stages 3 and 4 with their own connections and approved them on 2026-12-30. The
+result of each scenario was not recorded.
+
 Clean up with `dbrouter profiles remove qs` and remove the MCP registrations.
