@@ -31,6 +31,11 @@ Feature: [spec.md](./spec.md) · Plan: [plan.md](./plan.md) · Date: 2026-12-26
     store therefore looks for an existing entry ignoring case before writing and reuses its casing,
     and deletes every casing variant, so FR-005 holds and nothing stays hidden. The original casing
     typed at `add` is kept for display.
+  - A change is not always visible at once (measured 2026-12-30): while another thread or program
+    uses Credential Manager, reading or listing right after a successful write or delete can still
+    show the previous state for some milliseconds. Nothing is lost. The store therefore waits until
+    its change can be seen, never concludes from a single look that an entry does not exist, and
+    makes the changes of all `dbrouter` processes of the user take turns through a mutex.
   - `CredEnumerateW` with filter `DBRouter:*` returns only entries under the namespace.
   - `CRED_PERSIST_LOCAL_MACHINE` keeps the entry on this machine for this user and does not roam.
   - `CredWriteW` overwrites an existing target atomically, which implements `--replace`.

@@ -44,6 +44,17 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
     private async Task<string[]> ReadAsync() =>
         [.. (await _store.ReadProfileAsync(_profile, null, Token)).Select(e => $"{e.Target}={Encoding.UTF8.GetString(e.Content.Span)}")];
 
+    /// <summary>For changes made straight to Windows, which nobody waited for.</summary>
+    private async Task<string[]> ReadWhenVisibleAsync()
+    {
+        for (var look = 0; look < 20 && (await ReadAsync()).Length == 0; look++)
+        {
+            await Task.Delay(50, Token);
+        }
+
+        return await ReadAsync();
+    }
+
     [Fact]
     public async Task Writes_reads_overwrites_and_deletes()
     {
@@ -72,7 +83,7 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
         Assert.Equal("two", Encoding.UTF8.GetString(entry.Content.Span));
         Assert.Equal($"DBRouterTest:{_profile}:clientA_dev", entry.Target);
 
-        Assert.True(CredentialApi.Delete(entry.Target, CredentialApi.TypeGeneric, 0));
+        DeleteDirectly(entry.Target);
         Assert.False(Exists(entry.Target)); // the second write did not create a hidden twin
     }
 
@@ -82,9 +93,9 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
         // Only another program could leave this behind; Windows shows just one of the two.
         string[] targets = [$"DBRouterTest:{_profile}:clientA_dev", $"DBRouterTest:{_profile}:CLIENTA_DEV"];
         Assert.All(targets, WriteDirectly);
-        Assert.Single(await ReadAsync());
-        Assert.True(CredentialApi.Delete(targets[0], CredentialApi.TypeGeneric, 0));
-        Assert.Single(await ReadAsync()); // so there were two
+        Assert.Single(await ReadWhenVisibleAsync());
+        DeleteDirectly(targets[0]);
+        Assert.Single(await ReadWhenVisibleAsync()); // so there were two
         WriteDirectly(targets[0]);
 
         Assert.True(await _store.DeleteAsync(targets[0], Token));
@@ -101,6 +112,24 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
 
         Assert.True(await _store.DeleteAsync(odd, Token));
         Assert.Equal([$"DBRouterTest:{_profile}:aXb=kept"], await ReadAsync());
+    }
+
+    [Fact]
+    public async Task Parallel_changes_are_not_lost()
+    {
+        await Task.WhenAll(Enumerable.Range(0, 4).Select(writer => Task.Run(
+            async () =>
+            {
+                for (var i = 0; i < 12; i++)
+                {
+                    var name = Name.Create($"w{writer}_{i % 4}");
+                    await WriteAsync($"{i}", name);
+                    Assert.Contains($"DBRouterTest:{_profile}:{name}={i}", await ReadAsync());
+                    Assert.True(await _store.DeleteAsync($"DBRouterTest:{_profile}:{name}", Token));
+                }
+            },
+            Token)));
+        Assert.Empty(await ReadAsync());
     }
 
     [Fact]
@@ -157,8 +186,21 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
         return true;
     }
 
+    // A direct change can take some milliseconds to be seen, and reading cannot tell apart two names
+    // that differ only in casing, so there is nothing to poll.
+    private static readonly TimeSpan VisibleAfter = TimeSpan.FromMilliseconds(250);
+
+    // Straight to Windows, as another program would, but in turn with the tests running in parallel.
+    private static void DeleteDirectly(string target)
+    {
+        using var turn = new WindowsCredentialStore.ChangeTurn();
+        Assert.True(CredentialApi.Delete(target, CredentialApi.TypeGeneric, 0));
+        Thread.Sleep(VisibleAfter);
+    }
+
     private static unsafe void WriteDirectly(string target)
     {
+        using var turn = new WindowsCredentialStore.ChangeTurn();
         fixed (char* pointer = target)
         {
             var credential = new CredentialApi.Credential
@@ -169,6 +211,8 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
             };
             Assert.True(CredentialApi.Write(in credential, 0));
         }
+
+        Thread.Sleep(VisibleAfter);
     }
 
     private static unsafe void AssertAttributes(string target)
