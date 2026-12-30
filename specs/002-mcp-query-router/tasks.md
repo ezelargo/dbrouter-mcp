@@ -89,9 +89,9 @@ is unchanged.
 
 ## Phase 5: User Story 3 - Explore schemas and tables (Priority: P2)
 
-- [ ] T027 [P] [US3] Implement the catalog queries copied from the original server, with the schema filter as a query parameter, in `src/DbRouter.Providers.SqlServer/CatalogQueries.cs`, per contracts/mcp-tools.md (`list_schemas`, `list_tables`)
-- [ ] T028 [US3] Implement schema and table listing in `src/DbRouter.Providers.SqlServer/SqlServerProvider.cs` (always through the read-only path) and the `list_schemas` and `list_tables` tools in `src/DbRouter.Cli/Mcp/DbRouterTools.cs`
-- [ ] T029 [US3] Write integration tests (schemas and owners, tables with row counts, schema filter, unknown schema note, filter text with quotes is treated as data) in `tests/DbRouter.Providers.SqlServer.Tests/CatalogTests.cs`
+- [x] T027 [P] [US3] Implement the catalog queries copied from the original server, with the schema filter as a query parameter, in `src/DbRouter.Providers.SqlServer/CatalogQueries.cs`, per contracts/mcp-tools.md (`list_schemas`, `list_tables`)
+- [x] T028 [US3] Implement schema and table listing in `src/DbRouter.Providers.SqlServer/SqlServerProvider.cs` (always through the read-only path) and the `list_schemas` and `list_tables` tools in `src/DbRouter.Cli/Mcp/DbRouterTools.cs`
+- [x] T029 [US3] Write integration tests (schemas and owners, tables with row counts, schema filter, unknown schema note, filter text with quotes is treated as data) in `tests/DbRouter.Providers.SqlServer.Tests/CatalogTests.cs`
 
 **Checkpoint**: US1–US3 work.
 

@@ -19,6 +19,15 @@ public interface IDatabaseProvider
     /// </summary>
     Task<QueryResult> ExecuteAsync(
         RoutedConnection connection, string sql, QueryOptions options, CancellationToken cancellationToken);
+
+    /// <summary>Always runs as on a read-only connection.</summary>
+    Task<QueryResult> ListSchemasAsync(
+        RoutedConnection connection, QueryOptions options, CancellationToken cancellationToken);
+
+    /// <summary>Always runs as on a read-only connection.</summary>
+    /// <param name="schema">Only this schema; null for all.</param>
+    Task<QueryResult> ListTablesAsync(
+        RoutedConnection connection, string? schema, QueryOptions options, CancellationToken cancellationToken);
 }
 
 /// <summary>Result of the read-only check.</summary>

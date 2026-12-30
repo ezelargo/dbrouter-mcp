@@ -1,3 +1,4 @@
+using System.Data;
 using DbRouter.Core.Connections;
 using DbRouter.Core.Providers;
 using DbRouter.Core.Queries;
@@ -28,7 +29,34 @@ public sealed class SqlServerProvider : IDatabaseProvider
                 $"Connection '{connection.Name}' is read-only. Refused: {check.Reason}");
         }
 
-        return await RunAsync(connection, sql, options, onlyReads: check.Allowed, cancellationToken);
+        return await RunAsync(connection, sql, options, check.Allowed, connection.ReadOnly, [], cancellationToken);
+    }
+
+    public Task<QueryResult> ListSchemasAsync(
+        RoutedConnection connection, QueryOptions options, CancellationToken cancellationToken) =>
+        RunCatalogAsync(connection, CatalogQueries.Schemas, options, [], cancellationToken);
+
+    public Task<QueryResult> ListTablesAsync(
+        RoutedConnection connection, string? schema, QueryOptions options, CancellationToken cancellationToken) =>
+        RunCatalogAsync(
+            connection,
+            CatalogQueries.Tables,
+            options,
+            [new SqlParameter(CatalogQueries.SchemaParameter, SqlDbType.NVarChar, 128) { Value = (object?)schema ?? DBNull.Value }],
+            cancellationToken);
+
+    /// <summary>Both read-only layers, also on a writable connection.</summary>
+    private async Task<QueryResult> RunCatalogAsync(
+        RoutedConnection connection,
+        string sql,
+        QueryOptions options,
+        IReadOnlyList<SqlParameter> parameters,
+        CancellationToken cancellationToken)
+    {
+        var check = CheckReadOnly(sql);
+        return check.Allowed
+            ? await RunAsync(connection, sql, options, onlyReads: true, rollBack: true, parameters, cancellationToken)
+            : throw new QueryException(QueryErrorKind.Internal, "The catalog query is not read-only.");
     }
 
     /// <summary>
@@ -39,8 +67,15 @@ public sealed class SqlServerProvider : IDatabaseProvider
     /// Whether the request can be cancelled at the row limit. Cancelling one that changes data
     /// would undo or skip those changes, so its remaining rows are read and dropped instead.
     /// </param>
+    /// <param name="rollBack">Whether to undo whatever the request changed.</param>
     internal static async Task<QueryResult> RunAsync(
-        RoutedConnection connection, string sql, QueryOptions options, bool onlyReads, CancellationToken cancellationToken)
+        RoutedConnection connection,
+        string sql,
+        QueryOptions options,
+        bool onlyReads,
+        bool rollBack,
+        IReadOnlyList<SqlParameter> parameters,
+        CancellationToken cancellationToken)
     {
         var connecting = true;
         try
@@ -50,13 +85,14 @@ public sealed class SqlServerProvider : IDatabaseProvider
             connecting = false;
 
             // Never committed: disposing it, also after an error or a cancellation, rolls it back.
-            await using var transaction = connection.ReadOnly
+            await using var transaction = rollBack
                 ? (SqlTransaction)await database.BeginTransactionAsync(cancellationToken)
                 : null;
             await using var command = new SqlCommand(sql, database, transaction)
             {
                 CommandTimeout = options.TimeoutSeconds,
             };
+            command.Parameters.AddRange([.. parameters]);
             return await ReadAsync(command, options, onlyReads, cancellationToken);
         }
         catch (Exception) when (cancellationToken.IsCancellationRequested)

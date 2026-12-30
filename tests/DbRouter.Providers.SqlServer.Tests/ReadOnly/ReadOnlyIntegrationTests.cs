@@ -54,7 +54,7 @@ public class ReadOnlyIntegrationTests(SqlServerFixture server) : IAsyncLifetime
         var before = await _database.SnapshotAsync();
         try
         {
-            await SqlServerProvider.RunAsync(_database.Connection(readOnly: true), sql, new QueryOptions(), onlyReads: false, Token);
+            await SqlServerProvider.RunAsync(_database.Connection(readOnly: true), sql, new QueryOptions(), onlyReads: false, rollBack: true, [], Token);
         }
         catch (QueryException error) when (error.Message.Contains("8134", StringComparison.Ordinal))
         {
@@ -75,6 +75,8 @@ public class ReadOnlyIntegrationTests(SqlServerFixture server) : IAsyncLifetime
             "DELETE FROM dbo.qs_scratch; WAITFOR DELAY '00:00:20'",
             new QueryOptions(),
             onlyReads: false,
+            rollBack: true,
+            [],
             source.Token));
         Assert.Equal(before, await _database.SnapshotAsync());
     }

@@ -46,6 +46,12 @@ internal sealed class ToolHarness
     public Task<string> ExecuteAsync(string connection, string sql, bool fails = false) =>
         TextAsync(Tools.ExecuteSql(connection, sql, TestContext.Current.CancellationToken), fails);
 
+    public Task<string> SchemasAsync(string connection, bool fails = false) =>
+        TextAsync(Tools.ListSchemas(connection, TestContext.Current.CancellationToken), fails);
+
+    public Task<string> TablesAsync(string connection, string? schema = null, bool fails = false) =>
+        TextAsync(Tools.ListTables(connection, schema, TestContext.Current.CancellationToken), fails);
+
     private async Task<string> TextAsync(Task<CallToolResult> call, bool fails)
     {
         var result = await call;

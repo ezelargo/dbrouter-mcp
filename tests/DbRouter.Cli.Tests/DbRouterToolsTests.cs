@@ -75,6 +75,21 @@ public class DbRouterToolsTests
     }
 
     [Fact]
+    public async Task Schemas_and_tables_come_from_the_named_connection()
+    {
+        GivenConnections();
+        await _server.SchemasAsync("central");
+        await _server.TablesAsync("central");
+        await _server.TablesAsync("central", " sales ");
+        Assert.Equal(["schemas", "tables of every schema", "tables of sales"], _provider.Calls.Select(c => c.Sql));
+        Assert.All(_provider.Calls, c => Assert.Equal("central", c.Connection.Name.Value));
+
+        Assert.Equal("No tables found in schema 'empty'.", await _server.TablesAsync("central", "empty"));
+        Assert.Contains("Valid names:", await _server.SchemasAsync("missing", fails: true), StringComparison.Ordinal);
+        Assert.Contains("Valid names:", await _server.TablesAsync("missing", fails: true), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task Unexpected_errors_show_only_their_type()
     {
         GivenConnections();

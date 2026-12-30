@@ -36,6 +36,41 @@ public sealed class DbRouterTools(
         CancellationToken cancellationToken = default) =>
         pipeline.RunAsync("execute_sql", connection, sql, token => ExecuteAsync(connection, sql, token), cancellationToken);
 
+    [McpServerTool(Name = "list_schemas", ReadOnly = true, OpenWorld = false)]
+    [Description("List the schemas of one connection's database, with their owner.")]
+    public Task<CallToolResult> ListSchemas(
+        [Description("Connection name, as shown by list_connections.")] string connection,
+        CancellationToken cancellationToken = default) =>
+        pipeline.RunAsync("list_schemas", connection, null, token => SchemasAsync(connection, token), cancellationToken);
+
+    [McpServerTool(Name = "list_tables", ReadOnly = true, OpenWorld = false)]
+    [Description(
+        "List the tables of one connection's database, with their schema and approximate row count. "
+        + "For the columns of a table, run sp_help or sp_columns with execute_sql.")]
+    public Task<CallToolResult> ListTables(
+        [Description("Connection name, as shown by list_connections.")] string connection,
+        [Description("Show only the tables of this schema.")] string? schema = null,
+        CancellationToken cancellationToken = default) =>
+        pipeline.RunAsync("list_tables", connection, null, token => TablesAsync(connection, schema, token), cancellationToken);
+
+    private async Task<ToolOutput> SchemasAsync(string connection, CancellationToken cancellationToken)
+    {
+        var target = await catalog.GetAsync(connection, cancellationToken);
+        return Output(await providers.For(target.Engine).ListSchemasAsync(target, options, cancellationToken));
+    }
+
+    private async Task<ToolOutput> TablesAsync(string connection, string? schema, CancellationToken cancellationToken)
+    {
+        var target = await catalog.GetAsync(connection, cancellationToken);
+        schema = string.IsNullOrWhiteSpace(schema) ? null : schema.Trim();
+        var result = await providers.For(target.Engine).ListTablesAsync(target, schema, options, cancellationToken);
+        return result.RowCount > 0
+            ? Output(result)
+            : new ToolOutput(schema is null ? "No tables found." : $"No tables found in schema '{TableWriter.Clean(schema)}'.", 0);
+    }
+
+    private ToolOutput Output(QueryResult result) => new(ResultTableFormatter.Format(result, options), result.RowCount);
+
     private async Task<ToolOutput> ListAsync(string? tenant, CancellationToken cancellationToken)
     {
         var connections = await catalog.ListAsync(cancellationToken);
@@ -89,7 +124,6 @@ public sealed class DbRouterTools(
             throw new QueryException(QueryErrorKind.EmptySql, "The SQL is empty.");
         }
 
-        var result = await providers.For(target.Engine).ExecuteAsync(target, sql, options, cancellationToken);
-        return new ToolOutput(ResultTableFormatter.Format(result, options), result.RowCount);
+        return Output(await providers.For(target.Engine).ExecuteAsync(target, sql, options, cancellationToken));
     }
 }
