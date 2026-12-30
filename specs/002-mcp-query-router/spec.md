@@ -17,7 +17,7 @@ Errors actionable and sanitized. Logs to stderr only."
 
 ### User Story 1 - Query any connection of a profile from one MCP (Priority: P1)
 
-A developer configures one MCP entry in their agent for a profile (for example `clientA`). In any
+A developer configures one MCP entry in their agent for a profile (for example `companyA`). In any
 agent session, the agent lists the profile's connections and runs a query on the one it needs by
 name (for example `clientA_dev`), without one MCP process per database.
 
@@ -93,7 +93,7 @@ with and without a schema filter; results match the database.
 
 ### User Story 4 - Several MCP instances side by side (Priority: P3)
 
-A developer configures two MCP entries, for example one for profile `clientA` and one for profile
+A developer configures two MCP entries, for example one for profile `companyA` and one for profile
 `external`. Each instance serves only its own profile's connections.
 
 **Why this priority**: Lets the developer separate groups of databases without mixing them; cheap
@@ -104,9 +104,9 @@ connections and refuses the other's names.
 
 **Acceptance Scenarios**:
 
-1. **Given** instances for `clientA` and `external`, **When** each lists connections, **Then** each
+1. **Given** instances for `companyA` and `external`, **When** each lists connections, **Then** each
    sees only its own profile.
-2. **Given** the `clientA` instance, **When** the agent names a connection of `external`, **Then**
+2. **Given** the `companyA` instance, **When** the agent names a connection of `external`, **Then**
    it is treated as unknown.
 
 ---
