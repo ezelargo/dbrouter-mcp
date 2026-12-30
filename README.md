@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that gives an AI agent access to **many databases from a single process**, routing each query to the right connection by name.
 
-> **Status:** early development. The command line that stores connections in Windows works; the MCP server itself is not built yet.
+> **Status:** early development. The command line and the MCP server work with connections stored in Windows; `list_schemas`, `list_tables` and AWS Secrets Manager are not built yet.
 
 ## Why
 

@@ -13,7 +13,8 @@ dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 3
 - Speaks MCP over stdin/stdout; logs only to stderr.
 - Opens no database connection at startup.
 - `--read-only` makes every connection of the instance read-only, whatever its own flag says;
-  `list_connections` then shows `read-only` for all of them.
+  `list_connections` then shows `read-only` for all of them, and every tool is announced to the
+  agent as read-only, so agents that ask before a change do not ask here.
 - Exit code 2 with a stderr message when store or profile is missing or invalid.
 - One stderr line per tool call: time, connection, tool, duration, rows, outcome; the SQL text
   only with `--log-sql`.
@@ -42,6 +43,8 @@ clientA_old   -        -          -     -           no: not a valid definition
 
 - Description tells the agent: T-SQL only; read-only connections accept only `SELECT`, `DECLARE`,
   `SET @variable` and a few read-only system procedures; use `list_connections` to see access.
+- Announced as able to change data unless the instance is `--read-only`; Codex then asks for
+  permission on each call.
 - Success: the result table of research R4.
 - Refused: `Connection 'clientA_prod' is read-only. Refused: DELETE statement.`
 

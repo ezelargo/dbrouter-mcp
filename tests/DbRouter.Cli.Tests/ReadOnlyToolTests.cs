@@ -1,4 +1,6 @@
+using DbRouter.Cli.Mcp;
 using DbRouter.Providers.SqlServer;
+using ModelContextProtocol.Server;
 
 namespace DbRouter.Cli.Tests;
 
@@ -19,5 +21,16 @@ public class ReadOnlyToolTests
             await server.ExecuteAsync("clientA_prod", sql, fails: true));
         Assert.Contains("outcome=ReadOnlyRefused", server.Log, StringComparison.Ordinal);
         Assert.Contains("read-only", await server.ListAsync(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Read_only_instance_tells_the_agent_that_no_tool_changes_data()
+    {
+        var tools = new ToolHarness(new SqlServerProvider()).Tools;
+        var execute = McpServerTool.Create(tools.ExecuteSql);
+        Assert.NotEqual(true, execute.ProtocolTool.Annotations?.ReadOnlyHint);
+
+        McpServerHost.DeclareReadOnly(new McpServerOptions { ToolCollection = [execute] });
+        Assert.Equal((true, false), (execute.ProtocolTool.Annotations?.ReadOnlyHint, execute.ProtocolTool.Annotations?.DestructiveHint));
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using ModelContextProtocol.Protocol;
+using ModelContextProtocol.Server;
 
 namespace DbRouter.Cli.Mcp;
 
@@ -46,8 +47,28 @@ public static class McpServerHost
             .WithStdioServerTransport()
             .WithTools<DbRouterTools>();
 
+        if (settings.ReadOnly)
+        {
+            builder.Services.PostConfigure<McpServerOptions>(DeclareReadOnly);
+        }
+
         using var host = builder.Build();
         await host.RunAsync(cancellationToken);
         return ExitCodes.Success;
+    }
+
+    /// <summary>
+    /// Agents ask for permission before a tool that may change data. On a read-only instance no
+    /// tool can, so they are told.
+    /// </summary>
+    internal static void DeclareReadOnly(McpServerOptions options)
+    {
+        foreach (var tool in options.ToolCollection ?? [])
+        {
+            tool.ProtocolTool.Annotations = new ToolAnnotations
+            {
+                ReadOnlyHint = true, DestructiveHint = false, OpenWorldHint = false,
+            };
+        }
     }
 }
