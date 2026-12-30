@@ -75,7 +75,7 @@ and CLI plumbing that every command needs.
 - [x] T020 [P] Create the shared test-support project `tests/DbRouter.TestSupport/` (referenced by every test project) with the fakes `InMemoryConnectionStore` and `FakeConsole` (scripted keys and answers, captured output)
 - [x] T021 Write tests for the hidden prompt (nothing echoed, Backspace, Enter, Ctrl+C cancels) and for confirmations (`y`/`yes` in any case accept, anything else declines, no terminal without `--yes` fails) in `tests/DbRouter.Cli.Tests/PromptTests.cs`
 - [x] T022 Implement the hidden prompt, confirmation helper and exit codes in `src/DbRouter.Cli/Console/HiddenPrompt.cs`, `src/DbRouter.Cli/Console/Confirmation.cs` and `src/DbRouter.Cli/ExitCodes.cs`, per research.md R5 and contracts/cli.md (Confirmation rules, Exit codes)
-- [ ] T023 Implement `Program.cs` with the `System.CommandLine` root command, dependency wiring (real store with namespace `DBRouter`, SQL Server validator), a top-level handler that never prints exception messages, and the non-Windows message behind an injectable platform check, in `src/DbRouter.Cli/Program.cs`, per contracts/cli.md (Platform)
+- [x] T023 Implement `Program.cs` with the `System.CommandLine` root command, dependency wiring (real store with namespace `DBRouter`, SQL Server validator), a top-level handler that never prints exception messages, and the non-Windows message behind an injectable platform check, in `src/DbRouter.Cli/Program.cs`, per contracts/cli.md (Platform)
 
 **Checkpoint**: foundation ready; `dbrouter --help` runs.
 

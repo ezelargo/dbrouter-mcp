@@ -1,0 +1,36 @@
+using DbRouter.Providers.SqlServer;
+using DbRouter.TestSupport;
+
+namespace DbRouter.Cli.Tests;
+
+/// <summary>Runs whole command lines against the fakes.</summary>
+internal sealed class CliHarness
+{
+    public const string Secret = "Server=example-host;Database=clientA;User Id=sentinel-user;Password=sentinel-pass";
+
+    public FakeConsole Console { get; private set; } = new();
+
+    public InMemoryConnectionStore Store { get; } = new();
+
+    public bool IsWindows { get; set; } = true;
+
+    /// <summary>Runs one command with a fresh console, prepared by <paramref name="script"/>.</summary>
+    public Task<int> RunAsync(string[] args, Action<FakeConsole>? script = null)
+    {
+        Console = new FakeConsole();
+        script?.Invoke(Console);
+        return CliApp.RunAsync(
+            new CliServices
+            {
+                Console = Console,
+                Store = Store,
+                Validators = [new SqlServerConnectionStringValidator()],
+                IsWindows = IsWindows,
+            },
+            args,
+            TestContext.Current.CancellationToken);
+    }
+
+    public Task<int> RunAsync(string commandLine, Action<FakeConsole>? script = null) =>
+        RunAsync(commandLine.Split(' ', StringSplitOptions.RemoveEmptyEntries), script);
+}
