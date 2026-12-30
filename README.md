@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that gives an AI agent access to **many databases from a single process**, routing each query to the right connection by name.
 
-> **Status:** early development. The command line and the MCP server work with connections stored in Windows. AWS Secrets Manager is not built yet.
+> **Status:** early development. The command line and the MCP server work with connections stored in Windows or in AWS Secrets Manager. The AWS store is tested against an emulator and not yet against a real account.
 
 ## Why
 
@@ -86,7 +86,39 @@ Add `--manage` to one instance, for example the development one, and the agent a
 
 On a read-only connection the server refuses anything it is not certain only reads, and runs the rest in a transaction it always rolls back. It does not replace a database login that can only read: functions written by your team can reach things a rollback does not undo.
 
-Run the tests with `dotnet test`. The ones that need a database start a SQL Server in Docker, and are skipped without it.
+### Connections shared by a team in AWS
+
+With `--store aws` the connections come from AWS Secrets Manager. Whoever manages your infrastructure creates one secret per profile and environment, named `dbrouter/<profile>/<environment>`, for example `dbrouter/companyA/prod`:
+
+```json
+{
+  "formatVersion": 1,
+  "connections": {
+    "clientA_prod": {
+      "engine": "sqlserver",
+      "tenant": "clientA",
+      "readOnly": true,
+      "connectionString": "Server=example-host;Database=clientA;User Id=...;Password=..."
+    }
+  }
+}
+```
+
+`tenant` is optional, and a connection is read-only unless `readOnly` is `false`. Developers sign in with the AWS profile they already use, and nothing is stored on their computer:
+
+```powershell
+aws sso login --profile team-prod
+claude mcp add companyA-prod -s user -- C:\path\to\dbrouter.exe serve --store aws --profile companyA --env prod --read-only --aws-profile team-prod --aws-region us-east-1
+.\dbrouter.exe connections list --store aws --profile companyA --env prod --aws-profile team-prod
+```
+
+- When the AWS session expires, the agent gets the exact command to sign in again. No restart is needed.
+- Changes in AWS are seen within `--aws-refresh` seconds (300 by default). A changed password is used at once.
+- This tool only reads AWS: `add`, `remove` and `--manage` do not work there.
+- Permissions needed: `secretsmanager:GetSecretValue` on the secret; also `secretsmanager:ListSecrets` to serve a profile without `--env`; and `kms:Decrypt` if the secret uses your own KMS key.
+- `--secret-prefix` changes the `dbrouter/` part of the names.
+
+Run the tests with `dotnet test`. The ones that need a database or AWS start a SQL Server and an AWS emulator in Docker, and are skipped without it.
 
 ## Planned scope
 
