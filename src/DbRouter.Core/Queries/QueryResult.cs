@@ -10,7 +10,8 @@ public sealed record ResultSet(
 /// <summary>What a query returned.</summary>
 /// <param name="ResultSets">Empty for statements that return no rows.</param>
 /// <param name="RowsAffected">Null when the database reported no count.</param>
-public sealed record QueryResult(IReadOnlyList<ResultSet> ResultSets, int? RowsAffected)
+/// <param name="Stopped">Whether the request was cancelled at the row limit, so later result sets are missing.</param>
+public sealed record QueryResult(IReadOnlyList<ResultSet> ResultSets, int? RowsAffected, bool Stopped = false)
 {
     /// <summary>Rows returned, or affected when there are none.</summary>
     public int RowCount => ResultSets.Count > 0 ? ResultSets.Sum(r => r.Rows.Count) : RowsAffected ?? 0;

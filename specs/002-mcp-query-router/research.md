@@ -31,6 +31,11 @@ decisions (.NET 10, one `dbrouter` executable, project layout) are reused.
 - **Refused even inside a `SELECT`**: `NEXT VALUE FOR` (sequence changes are not undone by a
   rollback), `OPENROWSET`, `OPENQUERY`, `OPENDATASOURCE`, `OPENXML` with external access, and any
   four-part (linked server) name.
+- **Also refused**: `GO` (the server would read it as a procedure name), requests over 50,000
+  characters and parentheses nested more than 500 deep. The parser is recursive, and with the
+  normal stack a nested request ends the whole process, so it runs on a thread with its own
+  256 MB stack (memory is only used when needed).
+- **Table sources** are an allowlist too: a kind the check does not know is refused.
 - **Rationale**: An allowlist on a real parser cannot be fooled by comments, casing, batches or
   string tricks the way keyword matching can. Unknown means refused (constitution III).
 - **From the original, replaced**: the keyword regex that checked the first word of the query. It
@@ -63,7 +68,10 @@ decisions (.NET 10, one `dbrouter` executable, project layout) are reused.
     The SQL is never rewritten (no `TOP` or `SET ROWCOUNT` injected), and the total row count is
     not known or reported, because counting would mean reading everything. The limit protects the
     agent and the session; work the database does before the first row (sorting, grouping) is
-    bounded only by the timeout.
+    bounded only by the timeout. The note then says that nothing after those rows was read.
+  - On a writable connection the command is cancelled only when the read-only check accepts it.
+    Cancelling a request that changes data would undo or skip the changes, so its remaining rows
+    are read and dropped instead.
   - Cells longer than the cell limit (default 1,000 characters) are cut with `… (N characters)`;
     binary values are shown as `0x` + the first bytes in hex up to the binary limit (default 32) +
     ` (N bytes)`.
@@ -134,7 +142,9 @@ decisions (.NET 10, one `dbrouter` executable, project layout) are reused.
 - **Concurrency**: a semaphore with the `--max-concurrency` size around query execution; waiting
   counts against the call's timeout.
 - **Environment filter**: `--env` is applied when reading the profile (R6); filtered-out names
-  behave as unknown, and the unknown-name error lists only the names this instance serves.
+  behave as unknown, and the unknown-name error lists only the names this instance serves. An
+  entry that cannot be read has no known environment: it is listed as unavailable everywhere and
+  can never be used.
 - **Load test**: a test-only benchmark creates 24 databases in the Docker SQL Server, runs the same
   query alone and then 24 at once through the tool layer, and checks SC-006.
 - **Trade-off**: if the process stops, every connection of that instance stops with it; the limits

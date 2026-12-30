@@ -53,11 +53,14 @@ public class ResultTableFormatterTests
             Format(4, new ResultSet(["a"], [["1"]], false), new ResultSet(["b"], [], false)));
     }
 
-    [Fact]
-    public void Says_when_the_row_limit_cut_the_result() =>
+    [Theory]
+    [InlineData(false, "(2 row(s) returned)\n(output truncated at 2 rows)")]
+    [InlineData(true, "(2 row(s) returned)\n(output truncated at 2 rows; nothing after them was read)")]
+    public void Says_when_the_row_limit_cut_the_result(bool stopped, string expected) =>
         Assert.EndsWith(
-            "(2 row(s) returned)\n(output truncated at 2 rows)",
-            Format(null, new ResultSet(["a"], [["1"], ["2"]], true)),
+            expected,
+            ResultTableFormatter.Format(
+                new QueryResult([new ResultSet(["a"], [["1"], ["2"]], true)], null, stopped), Options),
             StringComparison.Ordinal);
 
     public static TheoryData<object?, string> Values => new()

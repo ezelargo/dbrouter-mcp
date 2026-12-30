@@ -29,7 +29,7 @@ public static class ResultTableFormatter
                 text.Append(i == 0 ? "" : "\n").Append(CultureInfo.InvariantCulture, $"Result set {i + 1}:\n");
             }
 
-            Append(text, result.ResultSets[i], options);
+            Append(text, result.ResultSets[i], options, result.Stopped);
         }
 
         if (result.RowsAffected is { } alsoAffected)
@@ -40,7 +40,7 @@ public static class ResultTableFormatter
         return text.ToString().TrimEnd('\n');
     }
 
-    private static void Append(StringBuilder text, ResultSet set, QueryOptions options)
+    private static void Append(StringBuilder text, ResultSet set, QueryOptions options, bool stopped)
     {
         if (set.Rows.Count == 0)
         {
@@ -61,7 +61,7 @@ public static class ResultTableFormatter
         text.Append(CultureInfo.InvariantCulture, $"\n({set.Rows.Count} row(s) returned)\n");
         if (set.Truncated)
         {
-            text.Append(CultureInfo.InvariantCulture, $"(output truncated at {options.MaxRows} rows)\n");
+            text.Append(CultureInfo.InvariantCulture, $"(output truncated at {options.MaxRows} rows{(stopped ? "; nothing after them was read" : "")})\n");
         }
     }
 
