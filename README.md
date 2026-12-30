@@ -63,10 +63,20 @@ Codex asks for permission before each query unless the instance is `--read-only`
 
 The agent then has four tools: `list_connections`, `execute_sql`, `list_schemas` and `list_tables`. Connections you add or remove are seen without a restart.
 
+#### Manage connections by asking the agent
+
+Add `--manage` to one instance, for example the development one, and the agent also gets `add_connection` and `remove_connection`. Ask for what you need, for example "add clientA's development database". A window opens on your computer with what is going to change. You paste the connection string there and confirm; the agent never sees it and only learns whether it was saved.
+
+- Adding a read-only connection needs only the connection string. Replacing, removing or allowing changes to data also needs the word `yes`.
+- The instance can manage every environment of its profile, even if it serves only one. `--manage` cannot be used with `--read-only`.
+- An agent that may run any program on your computer could also run `dbrouter.exe` itself, without the window. Do not give it standing permission for that.
+
 | Option of `serve` | Default | |
 |---|---|---|
 | `--env` | all | Serve only this environment |
 | `--read-only` | off | Make every connection read-only, whatever its own setting |
+| `--manage` | off | Offer the tools that add and remove connections |
+| `--confirm-timeout` | 300 | Seconds a confirmation window waits for you |
 | `--max-rows` | 500 | Rows per result set |
 | `--timeout` | 30 | Seconds per call, waiting for a turn included |
 | `--max-cell-chars` | 1000 | Characters per value |

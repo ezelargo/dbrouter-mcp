@@ -23,6 +23,7 @@ What works well with one MCP per database, and must be kept: **the name tells th
 - `execute_sql(connection, sql)` — runs a query on the named connection.
 - `list_schemas(connection)`
 - `list_tables(connection, schema?)`
+- With `--manage` only: `add_connection(name, environment, tenant?, writable?, replace?)` and `remove_connection(name)`
 
 Keep the tool count small and constant: it must not grow with the number of connections.
 Every feature must work the same from Claude Code and Codex.
@@ -72,10 +73,11 @@ This project starts on current versions of the MCP SDK and `Microsoft.Data.SqlCl
 
 - Target framework: .NET 10 (LTS).
 - Secret layout and refresh: see the AWS store above (spec 003).
-- Management from the agent (feature 004, to be specified before it is built): the MCP server can
-  add, change, remove and migrate connections through optional tools, off by default and never in a
-  read-only instance. The program opens its own window for the connection string and for every
-  confirmation, so neither depends on what the agent supports: Claude Code and Codex work the same.
+- Management from the agent (spec 004): with `--manage`, off by default and never in a read-only
+  instance, the server also offers `add_connection` and `remove_connection`. The program opens its
+  own console window for the connection string and every confirmation, so neither depends on what
+  the agent supports: Claude Code and Codex work the same. The window makes the change and tells the
+  server only the outcome. Migrating the connections of older servers comes later.
 - Distribution: nothing is installed in the operating system. Each developer builds the executable
   from source into a folder of their choice, and the agent configuration points to its full path.
   Planned for later, with its own spec: a prebuilt executable to download from GitHub Releases.
