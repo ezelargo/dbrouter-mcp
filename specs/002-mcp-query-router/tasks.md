@@ -44,8 +44,8 @@ quickstart.md; feature 001 implemented except its user story 5 (projects, `Name`
 - [ ] T011 [P] Implement a fake provider that records calls and opened connections in `tests/DbRouter.Cli.Tests/Fakes/FakeDatabaseProvider.cs`
 - [ ] T012 [P] Write tests for `serve` options (store and profile required, `windows` only in this feature, profile and `--env` must be valid names, `--read-only` switch, limit ranges, exit code 2 with a stderr message) in `tests/DbRouter.Cli.Tests/ServeOptionsTests.cs`
 - [ ] T013 Implement `dbrouter serve` (options including `--read-only`, the test-only `DBROUTER_TEST_NAMESPACE` override with a warning, generic host, MCP stdio transport, console logging to stderr for every level, tool registration, no store or database access before the first tool call) in `src/DbRouter.Cli/Commands/ServeCommand.cs` and register it in `src/DbRouter.Cli/Program.cs`, per contracts/mcp-tools.md (Command) and data-model.md Server settings.Store type and Server settings.Profile
-- [ ] T014 [P] Write tests for the tool call pipeline (at most `--max-concurrency` calls run at once, waiting counts against the timeout, one log line per call with time, connection, tool, duration, rows and outcome, SQL text only with `--log-sql`) in `tests/DbRouter.Cli.Tests/ToolCallPipelineTests.cs`
-- [ ] T015 Implement the tool call pipeline in `src/DbRouter.Cli/Mcp/ToolCallPipeline.cs`, per spec FR-021, FR-022 and research.md R10
+- [x] T014 [P] Write tests for the tool call pipeline (at most `--max-concurrency` calls run at once, waiting counts against the timeout, one log line per call with time, connection, tool, duration, rows and outcome, SQL text only with `--log-sql`) in `tests/DbRouter.Cli.Tests/ToolCallPipelineTests.cs`
+- [x] T015 Implement the tool call pipeline in `src/DbRouter.Cli/Mcp/ToolCallPipeline.cs`, per spec FR-021, FR-022 and research.md R10
 
 **Checkpoint**: `dbrouter serve` starts, answers the MCP handshake and exposes no tools yet.
 
