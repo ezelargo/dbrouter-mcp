@@ -71,7 +71,7 @@ The agent then has four tools: `list_connections`, `execute_sql`, `list_schemas`
 | `--timeout` | 30 | Seconds per call, waiting for a turn included |
 | `--max-cell-chars` | 1000 | Characters per value |
 | `--max-binary-bytes` | 32 | Bytes shown per binary value |
-| `--max-concurrency` | 8 | Calls running at once; the rest wait |
+| `--max-concurrency` | 24 | Calls running at once; the rest wait |
 | `--log-sql` | off | Write the SQL text to the log (standard error) |
 
 On a read-only connection the server refuses anything it is not certain only reads, and runs the rest in a transaction it always rolls back. It does not replace a database login that can only read: functions written by your team can reach things a rollback does not undo.

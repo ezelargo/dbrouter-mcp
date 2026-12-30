@@ -16,7 +16,7 @@ public sealed record QueryOptions
     public static readonly Limit TimeoutLimit = new(30, 1, 3_600);
     public static readonly Limit MaxCellCharsLimit = new(1_000, 10, 1_000_000);
     public static readonly Limit MaxBinaryBytesLimit = new(32, 0, 10_000);
-    public static readonly Limit MaxConcurrencyLimit = new(8, 1, 64);
+    public static readonly Limit MaxConcurrencyLimit = new(24, 1, 64);
 
     private readonly int _maxRows = MaxRowsLimit.Default;
     private readonly int _timeoutSeconds = TimeoutLimit.Default;

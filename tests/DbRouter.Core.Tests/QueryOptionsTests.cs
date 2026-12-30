@@ -9,7 +9,7 @@ public class QueryOptionsTests
     {
         var options = new QueryOptions();
         Assert.Equal(
-            (500, 30, 1_000, 32, 8, false),
+            (500, 30, 1_000, 32, 24, false),
             (options.MaxRows, options.TimeoutSeconds, options.MaxCellChars, options.MaxBinaryBytes, options.MaxConcurrency, options.LogSql));
     }
 

@@ -7,7 +7,7 @@ Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-mode
 ```text
 dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 30]
                [--max-cell-chars 1000] [--max-binary-bytes 32]
-               [--env <environment>] [--read-only] [--max-concurrency 8] [--log-sql]
+               [--env <environment>] [--read-only] [--max-concurrency 24] [--log-sql]
 ```
 
 - Speaks MCP over stdin/stdout; logs only to stderr.
@@ -43,6 +43,8 @@ clientA_old   -        -          -     -           no: not a valid definition
 
 - Description tells the agent: T-SQL only; read-only connections accept only `SELECT`, `DECLARE`,
   `SET @variable` and a few read-only system procedures; use `list_connections` to see access.
+- It also says that temporary tables and variables do not last between calls, so related statements
+  go in one call.
 - Announced as able to change data unless the instance is `--read-only`; Codex then asks for
   permission on each call.
 - Success: the result table of research R4.

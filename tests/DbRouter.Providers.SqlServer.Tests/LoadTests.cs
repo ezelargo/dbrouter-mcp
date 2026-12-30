@@ -33,7 +33,7 @@ public class LoadTests(SqlServerFixture server, ITestOutputHelper output)
                 $$"""{"formatVersion":1,"engine":"sqlserver","environment":"dev","readOnly":false,"connectionString":"{{database.ConnectionString}}"}""");
         }
 
-        var options = new QueryOptions { MaxConcurrency = Databases };
+        var options = new QueryOptions(); // the defaults must be enough
         using var pipeline = new ToolCallPipeline(options, TextWriter.Null, TimeProvider.System);
         var tools = new DbRouterTools(
             new ConnectionCatalog(store, [new SqlServerConnectionStringValidator()], Name.Create("companyA"), null, false),

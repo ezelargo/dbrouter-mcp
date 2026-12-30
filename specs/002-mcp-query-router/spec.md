@@ -191,7 +191,7 @@ connections and refuses the other's names.
   tool, duration, rows returned or affected, and outcome. The SQL text MUST NOT be logged unless a
   configuration setting turns it on.
 - **FR-022**: The number of tool calls running at the same time MUST be limited by a configuration
-  setting (default 8); calls beyond it wait their turn, still bounded by the timeout.
+  setting (default 24, raised from 8 on 2026-12-30 so that SC-006 holds by default); calls beyond it wait their turn, still bounded by the timeout.
 - **FR-023**: An optional environment filter in the configuration MUST make an instance serve only
   the profile's connections of that environment (for example one instance for all `prod`
   connections); connections of other environments are treated as unknown.
@@ -225,8 +225,7 @@ connections and refuses the other's names.
   four tools, without help from the developer.
 - **SC-006**: 24 queries sent at the same time to 24 different connections all complete, and the
   time each one takes is within 10% plus 50 milliseconds of the same query run alone (measured
-  with a load test against a test database server, with `--max-concurrency` at 24 or more; with the
-  default of 8, calls beyond the eighth wait for their turn, as FR-022 says).
+  with a load test against a test database server).
 
 ## Assumptions
 

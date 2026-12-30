@@ -29,7 +29,8 @@ public sealed class DbRouterTools(
         "Run T-SQL on one Microsoft SQL Server connection and return the rows as a text table. "
         + "Read-only connections accept only SELECT, DECLARE, SET @variable and these procedures: sp_help, sp_helptext, "
         + "sp_helpindex, sp_helpconstraint, sp_columns, sp_tables, sp_fkeys, sp_pkeys, sp_describe_first_result_set. "
-        + "Do not use GO. Long results are cut and say so: select only the columns and rows you need.")]
+        + "Each call is separate: temporary tables and variables do not last until the next one, so put related "
+        + "statements in one call; every result comes back. Do not use GO. Long results are cut and say so: select only the columns and rows you need.")]
     public Task<CallToolResult> ExecuteSql(
         [Description("Connection name, as shown by list_connections.")] string connection,
         [Description("The T-SQL to run, with no explanations or markdown.")] string sql,

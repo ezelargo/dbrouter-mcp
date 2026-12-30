@@ -36,7 +36,7 @@ Every feature must work the same from Claude Code and Codex.
 - The agent's MCP configuration holds only non-secret settings: store, profile, filters, limits.
 - **Windows store**: one Credential Manager entry per connection, target `DBRouter:<profile>:<connection>`, managed with the `dbrouter connections` / `profiles` / `purge` commands, so nothing is left behind.
 - **AWS store**: one secret per profile and environment (`dbrouter/<profile>/<environment>`), managed by infrastructure and only read by the tool; refreshed every 5 minutes (configurable) and after a database login failure. An expired AWS session gives a clear error with the `aws sso login` command.
-- Limits are configurable: rows per result (500), timeout (30 s), cell length, binary preview and concurrent calls (8).
+- Limits are configurable: rows per result (500), timeout (30 s), cell length, binary preview and concurrent calls (24).
 
 ## Execution model
 
