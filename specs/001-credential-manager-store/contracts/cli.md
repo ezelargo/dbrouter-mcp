@@ -3,7 +3,11 @@
 Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-model.md)
 
 All output for the user goes to stdout; errors and warnings go to stderr. No command ever prints
-any part of a stored connection string.
+any part of a connection string, except the server and database names (`connections list
+--details`, `migrate scan`) and the user name (`migrate scan` only).
+
+`dbrouter` stands for the built executable. It does not need to be installed or on the `PATH`; it
+can always be run by its full path.
 
 ## Commands
 
@@ -22,12 +26,13 @@ any part of a stored connection string.
 - On success prints: `Saved connection 'clientA_dev' in profile 'companyA' (tenant clientA,
   sqlserver, dev, read-only).`
 
-### `dbrouter connections add ... --from-config <file> --entry <entry> [--scope <scope>]`
+### `dbrouter connections add ... --from-config <file> --entry <entry> [--scope <scope>] [--variable <name>]`
 
 - Same as `connections add`, but the connection string is copied from the named entry of an agent
   configuration file instead of the prompt. Works with redirected input.
 - `--scope` is needed only when the entry name appears in more than one scope of the file
-  (`user` or a project path); otherwise the command fails with exit code 1 and lists the scopes.
+  (`user` or a project path); `--variable` only when the entry has several variables holding a
+  connection string. If one is needed and missing: exit code 1, listing the choices.
 - Unknown entry: exit code 1 and lists the entries that hold a connection string. Entry without a
   connection string the engine accepts: exit code 1.
 
@@ -69,7 +74,7 @@ clientA_old   -        -          -     -           invalid: not a valid definit
 
 ```text
 PROFILE      CONNECTIONS  INVALID
-clientA      3            0
+companyA     3            0
 external     1            1
 (malformed)  1            1
 ```

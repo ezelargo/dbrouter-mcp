@@ -20,7 +20,8 @@ format and the store interface that feature 002 (MCP server) and 003 (AWS) will 
 
 **Primary Dependencies**: `System.CommandLine` 3.0.1 (R3); `Microsoft.Data.SqlClient` 8.0.0,
 connection string parsing only (R4); Win32 credential API through source-generated P/Invoke, no
-package (R2); `System.Text.Json` from the base library (R6)
+package (R2); `System.Text.Json` from the base library (R6); `Tomlyn` 2.11.6, reading Codex TOML
+files only (R9)
 
 **Storage**: Windows Credential Manager, generic credentials, local-machine persistence; layout in
 [data-model.md](./data-model.md)
@@ -35,7 +36,8 @@ store and fake console; Windows-only integration tests under the `DBRouterTest:`
 **Performance Goals**: list commands under 2 seconds with 100 stored connections (SC-004)
 
 **Constraints**: serialized definition at most 2,560 bytes; secrets never in output, history,
-arguments, environment variables or files; only project code and Microsoft libraries (.NET and `Microsoft.Data.SqlClient`) handle secrets
+arguments, environment variables or files; only project code and Microsoft libraries (.NET and `Microsoft.Data.SqlClient`) handle secrets, with one
+exception: `Tomlyn` parses Codex configuration files, which already hold them in plain text (R9)
 
 **Scale/Scope**: about 70 connections across about a dozen profiles on one machine
 
@@ -46,13 +48,13 @@ arguments, environment variables or files; only project code and Microsoft libra
 | Principle | Status | How this plan complies |
 |-----------|--------|------------------------|
 | I. Spec-driven, small steps | Pass | Approved spec; plan stops for review; tasks and code only after approval |
-| II. Secrets never leave memory | Pass | OS credential store only; no own crypto; hidden prompt, no args/env/pipe; parser errors never echoed; nothing written outside `DBRouter:` |
+| II. Secrets never leave memory | Pass | OS credential store only; no own crypto; hidden prompt, no args/env/pipe; migration copies a string from the old agent configuration once, inside the program, and is not a connection source for the server; parser errors never echoed; nothing written outside `DBRouter:` |
 | III. Read-only enforced by the server | Pass (partial scope) | Missing flag means read-only; enforcement itself is feature 002 |
 | IV. One process, name-based routing | Pass (partial scope) | Profile is the unit an MCP instance will route within; nothing opened in this feature |
 | V. Engine-agnostic core | Pass | Core has no driver reference; SQL Server validation lives in the provider project |
 | VI. Protocol hygiene, clear errors | Pass | Output to stdout, errors to stderr, documented exit codes, not-found errors list valid names |
 | VII. Tested behavior | Pass | Every FR has a test; secret-leak sentinel test across all commands; hostile names and malformed entries tested |
-| Technical constraints | Pass | .NET 10 LTS, central package versions, two justified packages, vulnerability check before done |
+| Technical constraints | Pass | .NET 10 LTS, central package versions, three justified packages, vulnerability check before done |
 | Repository rules | Pass | English only, generic examples (`clientA`, `example-host`); `docs/DESIGN.md` updated in the tasks |
 
 Post-design re-check (after Phase 1): no change; no violations, Complexity Tracking left empty.

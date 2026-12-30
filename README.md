@@ -12,8 +12,8 @@ DB Router MCP aims to fix both:
 
 - **One process, many connections.** Each connection has a name (for example `clientA_dev`, `clientA_prod`) and the agent picks it per query, so it still knows which client and environment it is talking to.
 - **Lazy connections.** Nothing is opened until a connection is first used.
-- **No credentials on disk.** Connection details can be fetched at runtime from a secret store (AWS Secrets Manager first), using the credentials the user already has, and kept only in memory.
-- **Read-only where it matters.** Connections can be marked read-only, for example production.
+- **No plain-text credentials.** Connection details live in Windows Credential Manager or in AWS Secrets Manager (with the AWS login the user already has); the server keeps them only in memory.
+- **Read-only where it matters.** Connections are read-only unless marked writable, and a whole instance can be forced read-only, for example production.
 
 ## Planned scope
 

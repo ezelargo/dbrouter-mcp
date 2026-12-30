@@ -12,6 +12,8 @@ dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 3
 
 - Speaks MCP over stdin/stdout; logs only to stderr.
 - Opens no database connection at startup.
+- `--read-only` makes every connection of the instance read-only, whatever its own flag says;
+  `list_connections` then shows `read-only` for all of them.
 - Exit code 2 with a stderr message when store or profile is missing or invalid.
 - One stderr line per tool call: time, connection, tool, duration, rows, outcome; the SQL text
   only with `--log-sql`.
@@ -60,10 +62,13 @@ Catalog queries run through the same read-only path (both layers) on every conne
 
 ## Agent configuration examples
 
+`dbrouter` stands for the full path of the built executable; nothing has to be installed.
+
 Claude Code:
 
 ```text
 claude mcp add dbrouter-companyA -- dbrouter serve --store windows --profile companyA
+claude mcp add dbrouter-companyA-prod -- dbrouter serve --store windows --profile companyA --env prod --read-only
 ```
 
 Codex (`~/.codex/config.toml`):

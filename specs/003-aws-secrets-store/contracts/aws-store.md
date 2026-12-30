@@ -24,7 +24,8 @@ dbrouter connections list --store aws --profile <profile> [--env <environment>]
 ```
 
 Same output as feature 001's `connections list`, with an `ENV` column filled from the secret name.
-All other commands refuse `--store aws` (research R7) with exit code 2.
+All other `connections` and `profiles` commands and `purge` refuse `--store aws` (research R7) with
+exit code 2. `migrate scan` uses no store.
 
 ## Minimum AWS permissions (for the infrastructure team)
 
@@ -37,5 +38,5 @@ All other commands refuse `--store aws` (research R7) with exit code 2.
 ## Agent configuration example (Claude Code)
 
 ```text
-claude mcp add dbrouter-companyA-prod -- dbrouter serve --store aws --profile companyA --env prod --aws-profile team-prod --aws-region us-east-1
+claude mcp add dbrouter-companyA-prod -- dbrouter serve --store aws --profile companyA --env prod --read-only --aws-profile team-prod --aws-region us-east-1
 ```

@@ -79,9 +79,9 @@ is unchanged.
 
 - [ ] T022 [P] [US2] Write the reference list of at least 50 refused requests (DML, DDL, DCL, `TRUNCATE`, `SELECT INTO`, `MERGE`, `EXEC` of user and non-listed procedures, dynamic SQL, `NEXT VALUE FOR`, `OPENROWSET`/`OPENQUERY`/`OPENDATASOURCE`, four-part names, writes hidden after a `SELECT`, in comments-split batches, with odd casing and brackets, `SET` options, transactions, `GO` batches, parse errors) and accepted requests (`SELECT`, CTEs, `UNION`, `FOR JSON`, `DECLARE`, `SET @var`, each allowlisted procedure) in `tests/DbRouter.Providers.SqlServer.Tests/ReadOnly/ReadOnlyCases.cs`, and the tests that run them in `tests/DbRouter.Providers.SqlServer.Tests/ReadOnly/ReadOnlyClassifierTests.cs`
 - [ ] T023 [US2] Implement the allowlist classifier with the newest ScriptDom parser in `src/DbRouter.Providers.SqlServer/ReadOnly/ReadOnlyClassifier.cs`, per research.md R2 and data-model.md Read-only check result.Allowed and Read-only check result.Reason
-- [ ] T024 [US2] Add the read-only path to `src/DbRouter.Providers.SqlServer/SqlServerProvider.cs`: classify first, then run inside a transaction that is always rolled back, also on error and cancellation (research.md R3); remove the temporary refusal from the US1 checkpoint
+- [ ] T024 [US2] Add the read-only path to `src/DbRouter.Providers.SqlServer/SqlServerProvider.cs`: for every connection whose effective read-only value (data-model.md Connection view.Read-only, never the stored flag) is true, classify first, then run inside a transaction that is always rolled back, also on error and cancellation (research.md R3); remove the temporary refusal from the US1 checkpoint
 - [ ] T025 [P] [US2] Write integration tests that run every reference case on a read-only connection and check the database is unchanged, and that the second layer undoes a change when the classifier is bypassed through a test-only seam, in `tests/DbRouter.Providers.SqlServer.Tests/ReadOnly/ReadOnlyIntegrationTests.cs` (spec SC-003)
-- [ ] T026 [P] [US2] Write tool tests for refusal messages (`Connection '<name>' is read-only. Refused: <kind>.`) in `tests/DbRouter.Cli.Tests/ReadOnlyToolTests.cs`
+- [ ] T026 [P] [US2] Write tool tests for refusal messages (`Connection '<name>' is read-only. Refused: <kind>.`), including a connection stored as writable on a `--read-only` instance, in `tests/DbRouter.Cli.Tests/ReadOnlyToolTests.cs`
 
 **Checkpoint**: US1 and US2 work; the server is safe to point at production.
 
@@ -109,7 +109,7 @@ is unchanged.
 
 - [ ] T031 [P] Write the secret-leak test: every tool, success and error paths (including login failure and unreachable server), with a sentinel password, asserting no fragment appears in tool results or stderr, in `tests/DbRouter.Cli.Tests/SecretLeakToolTests.cs` (spec FR-015, SC-004)
 - [ ] T032 [P] Write the load test: 24 databases in the Docker SQL Server, the same query alone and then 24 at once through the tool layer, each within 10% plus 50 ms of its solo time, in `tests/DbRouter.Providers.SqlServer.Tests/LoadTests.cs` (spec SC-006)
-- [ ] T033 [P] Update `docs/DESIGN.md` (execution model, read-only layers, tracing, limits, environment filter) and `README.md` (registering instances per profile and per environment in Claude Code and Codex; check whether Codex supports project-level MCP configuration and document the result)
+- [ ] T033 [P] Update `docs/DESIGN.md` (execution model, read-only layers and read-only instances, tracing, limits, environment filter) and `README.md` (registering instances per profile and per environment in Claude Code and Codex; check whether Codex supports project-level MCP configuration and document the result)
 - [ ] T034 Run `dotnet list package --vulnerable --include-transitive`; nothing for shipped projects, test-only findings recorded in plan.md with a reason
 - [ ] T035 Run the quickstart.md scenarios with the maintainer and record the result in `specs/002-mcp-query-router/quickstart.md`
 

@@ -21,6 +21,8 @@ Feature: [spec.md](./spec.md) · Contract: [contracts/mcp-tools.md](./contracts/
    `SELECT 1; DELETE FROM qs_scratch`, then `EXEC sp_who` → all refused; `EXEC sp_help
    'qs_scratch'` works; the table is unchanged.
 6. **Writable (US2)**: on `qs_rw` run the insert → `Rows affected: 1`; delete it again.
+   Then register the same profile with `--read-only`: `qs_rw` is listed as read-only and the same
+   insert is refused (FR-024).
 7. **Explore (US3)**: list schemas and tables with and without `schema = 'dbo'`.
 8. **Live changes (FR-016)**: in a terminal, add `qs_extra` with the CLI; without restarting,
    list connections → `qs_extra` appears. Remove it the same way.

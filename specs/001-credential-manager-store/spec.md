@@ -156,6 +156,10 @@ profile with the right strings, and no sentinel appears in any output.
   profile when the profile has no entries yet.
 - Windows Credential Manager is not available (for example the tool runs on another operating
   system): the command fails with a clear message and changes nothing.
+- The agent configuration file is missing, unreadable or malformed: the command says so without
+  quoting its content and stores nothing.
+- An agent configuration entry name exists in several scopes, or one entry holds several
+  connection strings: the command fails and lists the choices (names only) so one can be picked.
 - A destructive command runs without an interactive terminal: it does not proceed unless the
   confirmation was given explicitly on the command line.
 
@@ -197,8 +201,10 @@ profile with the right strings, and no sentinel appears in any output.
 - **FR-014**: Every destructive command MUST ask for confirmation and MUST show what will be
   deleted (names only) before asking. An explicit option MUST allow confirming in advance, for
   scripts.
-- **FR-015**: No command MUST print, log or include in an error message any part of a stored
-  connection string.
+- **FR-015**: No command MUST print, log or include in an error message any part of a connection
+  string, stored or read from an agent configuration. The only exceptions are the server and
+  database names (`connections list` with the details option, and `migrate scan`) and the user name
+  (`migrate scan` only).
 - **FR-016**: Entries under `DBRouter:` that cannot be read as a valid definition MUST be listed as
   invalid. They MUST be removable by `profiles remove` (when their profile part is a valid name)
   and by `purge`. `connections remove` MUST also remove them when their connection name is a valid
@@ -222,8 +228,11 @@ profile with the right strings, and no sentinel appears in any output.
 - **FR-023**: The project MUST provide an agent skill, usable from Claude Code and Codex, that guides
   the migration: scan, propose profile, tenant, environment and name per entry (keeping existing
   names when they are valid), wait for the developer's approval, load the approved connections,
-  show the new MCP configuration (with the read-only switch on production instances) and list the
-  old entries to delete. The skill MUST NOT open the agent configuration file itself.
+  show the new MCP configuration (with the program's full path, and the read-only switch on the
+  environments the developer says are production) and list the old entries to delete, reminding
+  that backups of that file may still hold passwords. The skill MUST NOT open the agent
+  configuration file itself, and MUST NOT replace an existing connection without the developer's
+  explicit approval for that connection.
 
 ### Key Entities
 
@@ -248,7 +257,7 @@ profile with the right strings, and no sentinel appears in any output.
 - **SC-002**: After running `purge`, zero entries under `DBRouter:` remain and the number of other
   credentials on the machine is unchanged.
 - **SC-003**: Across all commands, success and failure paths, no output, error message or command
-  history line contains any part of a stored connection string.
+  history line contains any part of a connection string beyond the exceptions of FR-015.
 - **SC-004**: Listing profiles and connections works with at least 100 stored connections and
   returns in under 2 seconds.
 - **SC-005**: Every entry the tool creates can be found by `profiles list` and removed with the

@@ -29,8 +29,9 @@ the main risk in agent-assisted development.
 - Any other connection source (environment variables, local files) is for tests only. It MUST
   be opt-in, MUST NOT be the default, and MUST log a warning when used.
 - MCP tools MUST NOT accept or return secrets. Adding, changing or removing stored
-  connections happens outside the agent, through the project's command-line interface, so
-  secrets never pass through the model.
+  connections happens outside the MCP tools, through the project's command-line interface. An
+  agent skill MAY run those commands with the developer's approval, as long as secrets never
+  pass through the model.
 - Secrets MUST NOT appear in tool results, error messages, logs or exceptions surfaced to the
   agent. Errors from drivers and secret stores MUST be sanitized before being returned.
 - The MCP configuration MUST contain only non-secret settings (for example the store type, a
@@ -135,4 +136,4 @@ Rationale: the security principles above are only as strong as their tests.
   recorded in the plan's Complexity Tracking with a justification and approved by the
   maintainer.
 
-**Version**: 1.0.1 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-30
+**Version**: 1.0.2 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-30

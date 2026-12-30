@@ -112,5 +112,5 @@ Feature: [spec.md](./spec.md) · Plan: [plan.md](./plan.md) · Date: 2026-12-26
 - **Rationale**: One thing to install and configure; the MCP config will point to the same program
   the user already uses to manage connections.
 - **Alternatives considered**: separate CLI and server executables (two installs, no benefit).
-- **Distribution** (build from source, release binary or `dotnet tool`) stays an open question in
-  `docs/DESIGN.md`; for this feature the quickstart runs from a local build.
+- **Distribution**: nothing is installed. Each developer builds the executable from source into a
+  folder of their choice, and the agent configuration points to its full path (`docs/DESIGN.md`).

@@ -28,7 +28,7 @@ Stored connections (profile, connection definition, entry validity) are defined 
 | Tenant | as stored; empty for shared databases |
 | Engine | `sqlserver` |
 | Environment | as stored |
-| Read-only | `true` unless stored as writable |
+| Read-only | effective value: `true` when the instance is read-only (`--read-only`), otherwise `true` unless stored as writable; every read-only check uses this value, never the stored flag |
 | Available | `false` for invalid entries, with the reason from feature 001 |
 
 Built fresh on every tool call from the store (research R6). Never contains the connection string.
