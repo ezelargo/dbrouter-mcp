@@ -1,5 +1,6 @@
 using DbRouter.Core.Names;
 using DbRouter.Core.Queries;
+using DbRouter.Stores.AwsSecretsManager;
 
 namespace DbRouter.Cli.Mcp;
 
@@ -7,6 +8,9 @@ namespace DbRouter.Cli.Mcp;
 public sealed record ServerSettings
 {
     public static readonly Limit ConfirmTimeoutLimit = new(300, 30, 3_600);
+
+    /// <summary>Where the connections are, when it is AWS; null for the Windows store.</summary>
+    public AwsStoreOptions? Aws { get; init; }
 
     public required Name Profile { get; init; }
 

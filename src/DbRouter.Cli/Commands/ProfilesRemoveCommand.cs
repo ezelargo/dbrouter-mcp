@@ -12,7 +12,7 @@ internal static class ProfilesRemoveCommand
         var profile = CommonOptions.ProfileArgument();
         var yes = CommonOptions.Yes();
 
-        var command = new Command("remove", "Remove a profile and all its connections.") { profile, yes };
+        var command = new Command("remove", "Remove a profile and all its connections.") { profile, yes, CommonOptions.WindowsStoreOnly() };
         command.SetAction((result, cancellationToken) => RunAsync(
             services, result.GetRequiredValue(profile), result.GetValue(yes), cancellationToken));
         return command;

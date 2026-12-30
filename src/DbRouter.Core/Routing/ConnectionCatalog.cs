@@ -76,9 +76,36 @@ public sealed class ConnectionCatalog(
         };
     }
 
+    /// <summary>
+    /// After a login failure, reads the connection again from a source that keeps a copy.
+    /// </summary>
+    /// <returns>The connection, if its connection string is now another one; otherwise null.</returns>
+    public async Task<RoutedConnection?> RefreshAsync(RoutedConnection failed, CancellationToken cancellationToken)
+    {
+        if (source is not IRefreshableSource refreshable)
+        {
+            return null;
+        }
+
+        refreshable.Invalidate();
+        try
+        {
+            var current = await GetAsync(failed.Name.Value, cancellationToken);
+            return current.ConnectionString == failed.ConnectionString ? null : current;
+        }
+        catch (QueryException)
+        {
+            // The login failure is what the agent has to know; the next call reports this one.
+            return null;
+        }
+    }
+
     public string EmptyHint =>
         $"No connections in profile '{profile}'{(environment is null ? "" : $" for environment '{environment}'")}. "
-        + $"Add one with: dbrouter connections add <name> --profile {profile} --env {environment?.Value ?? "<env>"}";
+        + (source is IConnectionStore ? AddHint : "They are managed outside DB Router.");
+
+    private string AddHint =>
+        $"Add one with: dbrouter connections add <name> --profile {profile} --env {environment?.Value ?? "<env>"}";
 
     private bool IsReadOnly(ConnectionDefinition definition) => readOnlyInstance || definition.ReadOnly;
 

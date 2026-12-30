@@ -4,6 +4,7 @@ using DbRouter.Core.Connections;
 using DbRouter.Core.Engines;
 using DbRouter.Core.Providers;
 using DbRouter.Core.Stores;
+using DbRouter.Stores.AwsSecretsManager;
 
 namespace DbRouter.Cli;
 
@@ -24,6 +25,12 @@ public sealed class CliServices
 
     /// <summary>Whether the operating system has the Windows store.</summary>
     public required bool IsWindows { get; init; }
+
+    /// <summary>Opens the AWS source; AWS is not contacted until something is read.</summary>
+    public Func<AwsStoreOptions, IConnectionSource> AwsSource { get; init; } = options => new AwsSecretsSource(options);
+
+    /// <param name="aws">Null for the Windows store.</param>
+    public IConnectionSource SourceFor(AwsStoreOptions? aws) => aws is null ? Store : AwsSource(aws);
 
     public EntryReader EntryReader => new(Store.Namespace, Validators);
 }

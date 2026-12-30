@@ -45,7 +45,7 @@ internal static class ConnectionsAddCommand
 
         var command = new Command("add", "Store a connection. The connection string is asked for and never shown.")
         {
-            name, profile, tenant, environment, engine, writable, replace, yes,
+            name, profile, tenant, environment, engine, writable, replace, yes, CommonOptions.WindowsStoreOnly(),
         };
         command.SetAction((result, cancellationToken) => RunAsync(
             services,

@@ -39,8 +39,8 @@ The connection's environment is the `<environment>` part of the secret name.
 | Read at | time the value was fetched |
 | Connections | parsed definitions, valid or unavailable with reason |
 
-Discarded when older than the refresh setting, or after a database login failure on one of its
-connections.
+Discarded when older than the refresh setting, or after a failure to log in to the database of one
+of its connections.
 
 ## Error kinds (added to feature 002's)
 

@@ -8,24 +8,9 @@ namespace DbRouter.Cli.Commands;
 /// <summary><c>dbrouter serve</c>.</summary>
 internal static class ServeCommand
 {
-    private const string WindowsStore = "windows";
-
     public static Command Build(CliServices services)
     {
-        var store = new Option<string>("--store")
-        {
-            Description = $"Where the connections are stored: {WindowsStore}.",
-            Required = true,
-            CustomParser = result =>
-            {
-                if (!result.Tokens[0].Value.Equals(WindowsStore, StringComparison.OrdinalIgnoreCase))
-                {
-                    result.AddError($"Not a known store. Use {WindowsStore}.");
-                }
-
-                return WindowsStore;
-            },
-        };
+        var store = new StoreOptions(required: true, withRefresh: true);
         var profile = CommonOptions.Profile();
         var environment = CommonOptions.EnvironmentFilter();
         var readOnly = Switch("--read-only", "Make every connection read-only, whatever its own setting.");
@@ -42,7 +27,7 @@ internal static class ServeCommand
 
         var command = new Command("serve", "Run the MCP server for one profile. The agent starts it; it is not for typing.")
         {
-            store, profile, environment, readOnly, manage, confirmTimeout,
+            store.Store, profile, environment, readOnly, manage, confirmTimeout,
             maxRows, timeout, maxCellChars, maxBinaryBytes, maxConcurrency, logSql,
         };
         command.Validators.Add(result =>
@@ -51,16 +36,24 @@ internal static class ServeCommand
             {
                 result.AddError("--manage cannot be used with --read-only. Manage connections from another instance.");
             }
+
+            if (result.GetValue(manage) && store.IsAws(result))
+            {
+                result.AddError($"--manage cannot be used with --store aws. {StoreOptions.AwsIsReadOnly}");
+            }
         });
+        store.AddAwsOptionsTo(command);
         command.SetAction(async (result, cancellationToken) =>
         {
-            if (!StoreAccess.IsAvailable(services))
+            var aws = store.ReadAws(result);
+            if (aws is null && !StoreAccess.IsAvailable(services))
             {
                 return ExitCodes.Failed;
             }
 
             var settings = new ServerSettings
             {
+                Aws = aws,
                 Profile = result.GetRequiredValue(profile),
                 Environment = result.GetValue(environment),
                 ReadOnly = result.GetValue(readOnly),
@@ -84,7 +77,7 @@ internal static class ServeCommand
     private static Option<bool> Switch(string name, string description) =>
         new(name) { Description = description, Arity = ArgumentArity.Zero };
 
-    private static Option<int> Number(string name, string description, Limit limit) => new(name)
+    internal static Option<int> Number(string name, string description, Limit limit) => new(name)
     {
         Description = description,
         DefaultValueFactory = _ => limit.Default,

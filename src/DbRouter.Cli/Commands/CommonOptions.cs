@@ -23,11 +23,27 @@ internal static class CommonOptions
     public static Option<Name> Environment() => Name("--env", "Environment, for example dev, test or prod.", required: true);
 
     public static Option<Name> EnvironmentFilter() =>
-        Name("--env", "Serve only the connections of this environment.", required: false);
+        Name("--env", "Only the connections of this environment.", required: false);
 
     public static Option<Name> Tenant(string description) => Name("--tenant", description, required: false);
 
     public static Option<bool> Yes() => new("--yes") { Description = "Confirm in advance.", Arity = ArgumentArity.Zero };
+
+    /// <summary>For the commands that only work on the Windows store: explains why AWS is refused.</summary>
+    public static Option<string> WindowsStoreOnly() => new("--store")
+    {
+        Description = $"Where the connections are stored: {StoreOptions.Windows}.",
+        CustomParser = result =>
+        {
+            var store = StoreOptions.Parse(result);
+            if (store == StoreOptions.Aws)
+            {
+                result.AddError(StoreOptions.AwsIsReadOnly);
+            }
+
+            return store;
+        },
+    };
 
     private static Option<Name> Name(string option, string description, bool required) => new(option)
     {

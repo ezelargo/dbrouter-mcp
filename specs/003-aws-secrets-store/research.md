@@ -41,7 +41,11 @@ tools and their rules).
 
 - **Rules**: connection names and tenants follow feature 001's name rules; a missing `readOnly`
   means read-only; an invalid connection makes only that connection unavailable; an invalid
-  document makes every connection of that secret unavailable with the reason. Secrets Manager's
+  document makes every connection of that secret unavailable with the reason: with `--env` every
+  call reports it, and without it the secret is listed as one unavailable entry. So is a secret the
+  developer may not read, so that one closed environment does not hide the others. A connection
+  name found in more than one environment is unavailable without `--env`: picking one could reach
+  the wrong database. Secrets Manager's
   64 KB limit holds about 150 connections per profile and environment.
 - **Case**: AWS secret names are case-sensitive while profile and environment names are not. The
   instance lists `<prefix>` secrets and matches the profile and environment parts ignoring case, so
@@ -63,6 +67,10 @@ tools and their rules).
 - **Failure while refreshing**: if AWS cannot be reached or the session expired at refresh time,
   the call returns that error; the cached document is not used past its refresh time, so stale
   credentials are never silently used for long.
+- **As built** (2026-12-30): the copy covers everything one instance reads and is discarded as a
+  whole. The retry is in `DbRouterTools`, where the connection is chosen. Only a failure to log in
+  while connecting is retried, when nothing ran yet; the same SQL Server error during a request can
+  come after part of it ran, so it is reported as a database error.
 
 ## R4. Error mapping (spec FR-007, FR-008)
 
@@ -73,8 +81,9 @@ tools and their rules).
   - access denied → `Access denied to secret '<name>'.`;
   - secret not found → `Secret '<name>' was not found.`;
   - network failure → `AWS could not be reached.`
-- SDK exception messages are never returned or logged (they can include request details); the
-  stderr log gets only the exception type, the AWS error code and the secret name. In tool results
+- Without a profile: `There is no valid AWS session. Run: aws sso login (or set --aws-profile).`
+  Without a region: a message that names `--aws-region`. Any other failure shows only its AWS code.
+- SDK exception messages are never returned or logged (they can include request details). In tool results
   these errors use feature 002's `StoreError` kind with the fixed texts above.
 
 ## R5. Local AWS emulator for tests
@@ -106,3 +115,5 @@ tools and their rules).
 - **Decision**: `dbrouter connections list` gains `--store windows|aws` (default `windows`) and the
   AWS options; every other `connections` and `profiles` command and `purge` refuse `--store aws`
   with `Connections in AWS are managed by your infrastructure team; this tool only reads them.`
+  `serve --manage` is refused with AWS for the same reason. `connections list --env` works with both
+  stores.

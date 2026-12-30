@@ -11,6 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="..\DbRouter.Core\DbRouter.Core.csproj" />
     <ProjectReference Include="..\DbRouter.Providers.SqlServer\DbRouter.Providers.SqlServer.csproj" />
+    <ProjectReference Include="..\DbRouter.Stores.AwsSecretsManager\DbRouter.Stores.AwsSecretsManager.csproj" />
     <ProjectReference Include="..\DbRouter.Stores.WindowsCredentialManager\DbRouter.Stores.WindowsCredentialManager.csproj" />
   </ItemGroup>
 </Project>

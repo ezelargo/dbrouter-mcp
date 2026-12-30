@@ -13,7 +13,7 @@ internal static class ConnectionsRemoveCommand
         var profile = CommonOptions.Profile();
         var yes = CommonOptions.Yes();
 
-        var command = new Command("remove", "Remove one connection.") { name, profile, yes };
+        var command = new Command("remove", "Remove one connection.") { name, profile, yes, CommonOptions.WindowsStoreOnly() };
         command.SetAction((result, cancellationToken) => RunAsync(
             services,
             result.GetRequiredValue(name),

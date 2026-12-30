@@ -21,12 +21,22 @@ internal static class StoreAccess
 
     public static async Task<IReadOnlyList<StoredConnection>> ReadProfileAsync(
         CliServices services, Name profile, CancellationToken cancellationToken) =>
-        Check(services, await services.Store.ReadProfileAsync(profile, null, cancellationToken));
+        await ReadProfileAsync(services, services.Store, profile, null, cancellationToken);
+
+    public static async Task<IReadOnlyList<StoredConnection>> ReadProfileAsync(
+        CliServices services,
+        IConnectionSource source,
+        Name profile,
+        Name? environment,
+        CancellationToken cancellationToken) =>
+        Check(
+            new EntryReader(source.Namespace, services.Validators),
+            await source.ReadProfileAsync(profile, environment, cancellationToken));
 
     /// <summary>Every entry in the namespace, malformed ones included.</summary>
     public static async Task<IReadOnlyList<StoredConnection>> ReadAllAsync(
         CliServices services, CancellationToken cancellationToken) =>
-        Check(services, await services.Store.EnumerateAllAsync(cancellationToken));
+        Check(services.EntryReader, await services.Store.EnumerateAllAsync(cancellationToken));
 
     /// <summary>Removes exactly the entries that were shown to the user.</summary>
     public static async Task DeleteAsync(
@@ -63,9 +73,6 @@ internal static class StoreAccess
             : $"Existing profiles: {string.Join(", ", profiles)}");
     }
 
-    private static List<StoredConnection> Check(CliServices services, IReadOnlyList<RawEntry> entries)
-    {
-        var reader = services.EntryReader;
-        return [.. entries.Select(reader.Read).OrderBy(e => e.Target.Text, StringComparer.OrdinalIgnoreCase)];
-    }
+    private static List<StoredConnection> Check(EntryReader reader, IReadOnlyList<RawEntry> entries) =>
+        [.. entries.Select(reader.Read).OrderBy(e => e.Target.Text, StringComparer.OrdinalIgnoreCase)];
 }

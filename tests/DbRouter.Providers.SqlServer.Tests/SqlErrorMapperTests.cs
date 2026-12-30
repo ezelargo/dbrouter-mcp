@@ -21,6 +21,7 @@ public class SqlErrorMapperTests
     [Theory]
     [InlineData(18456, 14, true, QueryErrorKind.LoginFailed)]
     [InlineData(4060, 11, true, QueryErrorKind.LoginFailed)]
+    [InlineData(18456, 14, false, QueryErrorKind.DatabaseError)]
     [InlineData(53, 20, true, QueryErrorKind.Unreachable)]
     [InlineData(-2, 11, true, QueryErrorKind.Unreachable)]
     [InlineData(-2146893019, 20, true, QueryErrorKind.Unreachable)]

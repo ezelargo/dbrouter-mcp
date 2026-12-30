@@ -1,5 +1,7 @@
 using DbRouter.Cli.Mcp;
+using DbRouter.Core.Stores;
 using DbRouter.Providers.SqlServer;
+using DbRouter.Stores.AwsSecretsManager;
 using DbRouter.TestSupport;
 
 namespace DbRouter.Cli.Tests;
@@ -14,6 +16,8 @@ internal sealed class CliHarness
     public InMemoryConnectionStore Store { get; } = new();
 
     public bool IsWindows { get; set; } = true;
+
+    public Func<AwsStoreOptions, IConnectionSource>? AwsSource { get; set; }
 
     /// <summary>What <c>serve</c> was asked to run; the server itself is not started.</summary>
     public ServerSettings? Served { get; private set; }
@@ -30,6 +34,7 @@ internal sealed class CliHarness
                 Store = Store,
                 Validators = [new SqlServerConnectionStringValidator()],
                 IsWindows = IsWindows,
+                AwsSource = options => AwsSource?.Invoke(options) ?? throw new InvalidOperationException("No AWS in this test."),
                 Serve = (_, settings, _) =>
                 {
                     Served = settings;

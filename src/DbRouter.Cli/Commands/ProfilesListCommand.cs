@@ -11,7 +11,10 @@ internal static class ProfilesListCommand
 
     public static Command Build(CliServices services)
     {
-        var command = new Command("list", "List every profile and its number of connections.");
+        var command = new Command("list", "List every profile and its number of connections.")
+        {
+            CommonOptions.WindowsStoreOnly(),
+        };
         command.SetAction((_, cancellationToken) => RunAsync(services, cancellationToken));
         return command;
     }

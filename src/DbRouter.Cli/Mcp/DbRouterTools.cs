@@ -54,20 +54,47 @@ public sealed class DbRouterTools(
         CancellationToken cancellationToken = default) =>
         pipeline.RunAsync("list_tables", connection, null, token => TablesAsync(connection, schema, token), cancellationToken);
 
-    private async Task<ToolOutput> SchemasAsync(string connection, CancellationToken cancellationToken)
-    {
-        var target = await catalog.GetAsync(connection, cancellationToken);
-        return Output(await providers.For(target.Engine).ListSchemasAsync(target, options, cancellationToken));
-    }
+    private async Task<ToolOutput> SchemasAsync(string connection, CancellationToken cancellationToken) =>
+        Output(await OnConnectionAsync(
+            connection,
+            (provider, target) => provider.ListSchemasAsync(target, options, cancellationToken),
+            cancellationToken));
 
     private async Task<ToolOutput> TablesAsync(string connection, string? schema, CancellationToken cancellationToken)
     {
-        var target = await catalog.GetAsync(connection, cancellationToken);
         schema = string.IsNullOrWhiteSpace(schema) ? null : schema.Trim();
-        var result = await providers.For(target.Engine).ListTablesAsync(target, schema, options, cancellationToken);
+        var result = await OnConnectionAsync(
+            connection,
+            (provider, target) => provider.ListTablesAsync(target, schema, options, cancellationToken),
+            cancellationToken);
         return result.RowCount > 0
             ? Output(result)
             : new ToolOutput(schema is null ? "No tables found." : $"No tables found in schema '{TableWriter.Clean(schema)}'.", 0);
+    }
+
+    /// <summary>
+    /// Runs something on a connection. If the login fails, nothing ran: when the password was
+    /// changed at the source meanwhile, it is tried once more with the new one.
+    /// </summary>
+    private async Task<QueryResult> OnConnectionAsync(
+        string connection,
+        Func<IDatabaseProvider, RoutedConnection, Task<QueryResult>> action,
+        CancellationToken cancellationToken)
+    {
+        var target = await catalog.GetAsync(connection, cancellationToken);
+        try
+        {
+            return await action(providers.For(target.Engine), target);
+        }
+        catch (QueryException error) when (error.Kind == QueryErrorKind.LoginFailed)
+        {
+            if (await catalog.RefreshAsync(target, cancellationToken) is not { } current)
+            {
+                throw;
+            }
+
+            return await action(providers.For(current.Engine), current);
+        }
     }
 
     private ToolOutput Output(QueryResult result) => new(ResultTableFormatter.Format(result, options), result.RowCount);
@@ -117,14 +144,11 @@ public sealed class DbRouterTools(
         return new ToolOutput(text.ToString().TrimEnd('\n'), connections.Count);
     }
 
-    private async Task<ToolOutput> ExecuteAsync(string connection, string sql, CancellationToken cancellationToken)
-    {
-        var target = await catalog.GetAsync(connection, cancellationToken);
-        if (string.IsNullOrWhiteSpace(sql))
-        {
-            throw new QueryException(QueryErrorKind.EmptySql, "The SQL is empty.");
-        }
-
-        return Output(await providers.For(target.Engine).ExecuteAsync(target, sql, options, cancellationToken));
-    }
+    private async Task<ToolOutput> ExecuteAsync(string connection, string sql, CancellationToken cancellationToken) =>
+        Output(await OnConnectionAsync(
+            connection,
+            (provider, target) => string.IsNullOrWhiteSpace(sql)
+                ? throw new QueryException(QueryErrorKind.EmptySql, "The SQL is empty.")
+                : provider.ExecuteAsync(target, sql, options, cancellationToken),
+            cancellationToken));
 }

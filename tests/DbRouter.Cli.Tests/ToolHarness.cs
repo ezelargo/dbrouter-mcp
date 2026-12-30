@@ -3,6 +3,7 @@ using DbRouter.Core.Names;
 using DbRouter.Core.Providers;
 using DbRouter.Core.Queries;
 using DbRouter.Core.Routing;
+using DbRouter.Core.Stores;
 using DbRouter.Providers.SqlServer;
 using DbRouter.TestSupport;
 using ModelContextProtocol.Protocol;
@@ -14,12 +15,12 @@ internal sealed class ToolHarness
 {
     private readonly StringWriter _log = new() { NewLine = "\n" };
 
-    public ToolHarness(IDatabaseProvider provider, string? environment = null, bool readOnly = false)
+    public ToolHarness(IDatabaseProvider provider, string? environment = null, bool readOnly = false, IConnectionSource? source = null)
     {
         var options = new QueryOptions();
         Tools = new DbRouterTools(
             new ConnectionCatalog(
-                Store,
+                source ?? Store,
                 [new SqlServerConnectionStringValidator()],
                 Name.Create("companyA"),
                 environment is null ? null : Name.Create(environment),

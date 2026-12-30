@@ -12,6 +12,9 @@ internal sealed class FakeDatabaseProvider : IDatabaseProvider
 
     public Exception? Failure { get; set; }
 
+    /// <summary>Like <see cref="Failure"/>, but depends on the connection.</summary>
+    public Func<RoutedConnection, Exception?>? FailureFor { get; set; }
+
     public Engine Engine => Engine.SqlServer;
 
     public ReadOnlyCheck CheckReadOnly(string sql) => ReadOnlyCheck.Ok;
@@ -33,8 +36,9 @@ internal sealed class FakeDatabaseProvider : IDatabaseProvider
     private Task<QueryResult> AnswerAsync(RoutedConnection connection, string sql)
     {
         Calls.Add((connection, sql));
-        return Failure is null
+        var failure = Failure ?? FailureFor?.Invoke(connection);
+        return failure is null
             ? Task.FromResult(new QueryResult([new ResultSet(["answer"], [["42"]], false)], null))
-            : Task.FromException<QueryResult>(Failure);
+            : Task.FromException<QueryResult>(failure);
     }
 }

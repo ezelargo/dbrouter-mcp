@@ -11,6 +11,11 @@ public sealed class EntryReader(string @namespace, IEnumerable<IEngineValidator>
     public StoredConnection Read(RawEntry entry)
     {
         var target = TargetName.Parse(@namespace, entry.Target);
+        if (entry.Problem is { } problem)
+        {
+            return Invalid(problem);
+        }
+
         if (target.Profile is null)
         {
             return Invalid("not a valid entry name");

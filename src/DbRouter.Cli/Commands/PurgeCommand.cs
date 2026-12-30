@@ -10,7 +10,7 @@ internal static class PurgeCommand
     public static Command Build(CliServices services)
     {
         var yes = CommonOptions.Yes();
-        var command = new Command("purge", "Remove everything DB Router stored on this machine.") { yes };
+        var command = new Command("purge", "Remove everything DB Router stored on this machine.") { yes, CommonOptions.WindowsStoreOnly() };
         command.SetAction((result, cancellationToken) => RunAsync(services, result.GetValue(yes), cancellationToken));
         return command;
     }

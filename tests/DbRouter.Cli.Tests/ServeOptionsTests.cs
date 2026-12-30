@@ -1,12 +1,15 @@
 using DbRouter.Cli.Mcp;
 using DbRouter.Core.Names;
 using DbRouter.Core.Queries;
+using DbRouter.Stores.AwsSecretsManager;
 
 namespace DbRouter.Cli.Tests;
 
 public class ServeOptionsTests
 {
     private const string Serve = "serve --store windows --profile companyA";
+
+    private const string ServeAws = "serve --store aws --profile companyA";
 
     private readonly CliHarness _cli = new();
 
@@ -39,6 +42,21 @@ public class ServeOptionsTests
     }
 
     [Fact]
+    public async Task Aws_is_configured_without_secrets()
+    {
+        // Works on any system: only the Windows store needs Windows.
+        _cli.IsWindows = false;
+        Assert.Equal(ExitCodes.Success, await _cli.RunAsync("serve --store AWS --profile companyA"));
+        Assert.Equal(new AwsStoreOptions(), _cli.Served!.Aws);
+
+        await _cli.RunAsync(
+            "serve --store aws --profile companyA --aws-profile team-prod --aws-region eu-west-1 --secret-prefix team/db/ --aws-refresh 0");
+        Assert.Equal(
+            new AwsStoreOptions { Profile = "team-prod", Region = "eu-west-1", SecretPrefix = "team/db/", RefreshSeconds = 0 },
+            _cli.Served.Aws);
+    }
+
+    [Fact]
     public async Task Management_is_off_unless_asked_for()
     {
         await _cli.RunAsync(Serve);
@@ -51,7 +69,7 @@ public class ServeOptionsTests
     [Theory]
     [InlineData("serve --profile companyA", "--store")]
     [InlineData("serve --store windows", "--profile")]
-    [InlineData("serve --store other --profile companyA", "Not a known store. Use windows.")]
+    [InlineData("serve --store other --profile companyA", "Not a known store. Use windows or aws.")]
     [InlineData("serve --store windows --profile a:b", "Not a valid value for --profile.")]
     [InlineData(Serve + " --env a:b", "Not a valid value for --env.")]
     [InlineData(Serve + " --max-rows 0", "--max-rows must be a whole number from 1 to 100000.")]
@@ -63,6 +81,15 @@ public class ServeOptionsTests
     [InlineData(Serve + " --max-concurrency many", "--max-concurrency must be")]
     [InlineData(Serve + " --manage --read-only", "--manage cannot be used with --read-only.")]
     [InlineData(Serve + " --manage --confirm-timeout 29", "--confirm-timeout must be a whole number from 30 to 3600.")]
+    [InlineData(Serve + " --aws-profile p", "--aws-profile can only be used with --store aws.")]
+    [InlineData(Serve + " --aws-region r", "--aws-region can only be used with --store aws.")]
+    [InlineData(Serve + " --secret-prefix p/", "--secret-prefix can only be used with --store aws.")]
+    [InlineData(Serve + " --aws-refresh 1", "--aws-refresh can only be used with --store aws.")]
+    [InlineData(ServeAws + " --aws-refresh 86401", "--aws-refresh must be a whole number from 0 to 86400.")]
+    [InlineData(ServeAws + " --aws-profile a;b", "Not a valid value for --aws-profile.")]
+    [InlineData(ServeAws + " --aws-region a.b", "Not a valid value for --aws-region.")]
+    [InlineData(ServeAws + " --secret-prefix a*", "Not a valid value for --secret-prefix.")]
+    [InlineData(ServeAws + " --manage", "--manage cannot be used with --store aws.")]
     [InlineData(Serve + " --unknown", "")]
     public async Task Wrong_configuration_does_not_start(string commandLine, string message)
     {

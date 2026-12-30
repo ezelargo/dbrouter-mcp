@@ -39,7 +39,7 @@ public static class McpServerHost
         builder.Services.AddSingleton(settings.Query);
         builder.Services.AddSingleton(new ProviderRegistry(services.Providers));
         builder.Services.AddSingleton(new ConnectionCatalog(
-            services.Store, services.Validators, settings.Profile, settings.Environment, settings.ReadOnly));
+            services.SourceFor(settings.Aws), services.Validators, settings.Profile, settings.Environment, settings.ReadOnly));
         builder.Services.AddSingleton(_ => new ToolCallPipeline(settings.Query, services.Console.Error, TimeProvider.System));
         var mcp = builder.Services
             .AddMcpServer(server =>

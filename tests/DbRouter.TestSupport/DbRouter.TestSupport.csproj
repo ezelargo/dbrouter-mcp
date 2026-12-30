@@ -3,7 +3,14 @@
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Testcontainers" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\DbRouter.Cli\DbRouter.Cli.csproj" />
     <ProjectReference Include="..\..\src\DbRouter.Core\DbRouter.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="DbRouter.Cli.Tests" />
+    <InternalsVisibleTo Include="DbRouter.Stores.AwsSecretsManager.Tests" />
   </ItemGroup>
 </Project>

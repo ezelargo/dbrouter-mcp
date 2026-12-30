@@ -30,6 +30,15 @@ internal static class SqlErrorMapper
         // While connecting, the text of the driver can repeat connection details: only its number is shown.
         if (LoginErrors.Contains(number))
         {
+            // During a request it can come from another server, after part of the request already
+            // ran, so it is not a failure to log in with this connection.
+            if (!connecting)
+            {
+                return new QueryException(
+                    QueryErrorKind.DatabaseError,
+                    Text($"SQL error {number} on connection '{connection.Name}': a login failed while running the request."));
+            }
+
             return new QueryException(
                 QueryErrorKind.LoginFailed,
                 Text($"Login failed for connection '{connection.Name}' (error {number}). Check its user, password and access to the database."));
