@@ -141,8 +141,8 @@ the other remains.
 **Independent Test**: create entries in several profiles, purge, and check no `DBRouter:` entry
 remains while other credentials are untouched.
 
-- [ ] T035 [P] [US4] Write tests for `purge` (lists every entry including malformed ones, confirm removes all, decline gives 3, `--yes`, nothing to remove gives the message and 0, entries outside the namespace untouched) in `tests/DbRouter.Cli.Tests/PurgeCommandTests.cs`
-- [ ] T036 [US4] Implement `purge` and register it in `src/DbRouter.Cli/Commands/PurgeCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-013, FR-014
+- [x] T035 [P] [US4] Write tests for `purge` (lists every entry including malformed ones, confirm removes all, decline gives 3, `--yes`, nothing to remove gives the message and 0, entries outside the namespace untouched) in `tests/DbRouter.Cli.Tests/PurgeCommandTests.cs`
+- [x] T036 [US4] Implement `purge` and register it in `src/DbRouter.Cli/Commands/PurgeCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-013, FR-014
 
 **Checkpoint**: all user stories work independently.
 
