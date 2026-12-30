@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-30
 
-**Status**: Draft, waiting for the maintainer's approval
+**Status**: Approved by the maintainer on 2026-12-30
 
 **Input**: "Using commands is cumbersome. The agent can do all of this. It should not need a skill:
 the MCP server itself should offer it, and it must work the same in Claude Code and Codex."
@@ -126,5 +126,5 @@ appears in the conversation and the file does not change.
 - Only for connections stored in Windows. AWS secrets are managed by infrastructure (feature 003).
 - The agent runs on the developer's own computer, with the developer signed in to Windows.
 - The commands of feature 001 stay as they are.
-- Codex stops waiting for a tool after 60 seconds by default; the plan decides how a longer wait is
+- Codex stops waiting for a tool after 60 seconds by default; research R3 says how a longer wait is
   reported.

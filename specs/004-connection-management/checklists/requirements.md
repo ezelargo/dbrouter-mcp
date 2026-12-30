@@ -7,5 +7,5 @@
 - [x] Success criteria are measurable
 - [x] Acceptance scenarios and edge cases are identified
 - [x] Scope is clearly bounded; assumptions are listed
-- [ ] Approved by the maintainer
-- [ ] Checked in the plan: the window opens when the server is started by Claude Code and by Codex
+- [x] Approved by the maintainer (2026-12-30)
+- [x] Checked in the plan (research R1): the window opens when the server is started by Claude Code and by Codex
