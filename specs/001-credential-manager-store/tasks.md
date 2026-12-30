@@ -126,9 +126,9 @@ Windows Credential Manager and from the list.
 **Independent Test**: create two profiles, list them, remove one after confirming, and check only
 the other remains.
 
-- [ ] T032 [P] [US3] Write tests for `profiles list` (counts, invalid counts, `(malformed)` group, empty message with exit 0) and `profiles remove` (removes only that profile, decline gives 3, `--yes`, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ProfilesCommandsTests.cs`
-- [ ] T033 [US3] Implement `profiles list` in `src/DbRouter.Cli/Commands/ProfilesListCommand.cs`, per contracts/cli.md and spec FR-011
-- [ ] T034 [US3] Implement `profiles remove` and register the `profiles` group in `src/DbRouter.Cli/Commands/ProfilesRemoveCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-012, FR-014
+- [x] T032 [P] [US3] Write tests for `profiles list` (counts, invalid counts, `(malformed)` group, empty message with exit 0) and `profiles remove` (removes only that profile, decline gives 3, `--yes`, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ProfilesCommandsTests.cs`
+- [x] T033 [US3] Implement `profiles list` in `src/DbRouter.Cli/Commands/ProfilesListCommand.cs`, per contracts/cli.md and spec FR-011
+- [x] T034 [US3] Implement `profiles remove` and register the `profiles` group in `src/DbRouter.Cli/Commands/ProfilesRemoveCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-012, FR-014
 
 **Checkpoint**: User Stories 1–3 work independently.
 

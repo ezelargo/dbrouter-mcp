@@ -84,6 +84,7 @@ external     1            1
 ### `dbrouter profiles remove <profile> [--yes]`
 
 - Lists the profile's connections and asks `Remove profile 'external' and its 1 connection? [y/N]`.
+- Unknown profile: exit code 1, with the list of existing profiles.
 
 ### `dbrouter purge [--yes]`
 

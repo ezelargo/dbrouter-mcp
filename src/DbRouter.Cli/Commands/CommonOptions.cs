@@ -12,6 +12,12 @@ internal static class CommonOptions
         CustomParser = result => ParseName(result.Tokens[0].Value, result.AddError, "connection name"),
     };
 
+    public static Argument<Name> ProfileArgument() => new("profile")
+    {
+        Description = "Profile name.",
+        CustomParser = result => ParseName(result.Tokens[0].Value, result.AddError, "profile name"),
+    };
+
     public static Option<Name> Profile() => Name("--profile", "Profile that groups the connections.", required: true);
 
     public static Option<Name> Environment() => Name("--env", "Environment, for example dev, test or prod.", required: true);

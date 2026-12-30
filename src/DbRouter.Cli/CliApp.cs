@@ -19,6 +19,12 @@ public static class CliApp
                 ConnectionsListCommand.Build(services),
                 ConnectionsRemoveCommand.Build(services),
             },
+            new Command("profiles", "Manage groups of connections.")
+            {
+                ProfilesListCommand.Build(services),
+                ProfilesRemoveCommand.Build(services),
+            },
+            PurgeCommand.Build(services),
         };
 
     public static async Task<int> RunAsync(
