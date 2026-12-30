@@ -65,8 +65,9 @@ public sealed unsafe class WindowsCredentialStore(string @namespace) : IConnecti
 
     // Windows can hold two entries whose names differ only in casing, but enumerating shows just one
     // of them. So writing reuses the existing casing, and deleting repeats until none is left.
-    private static string? Find(string target) =>
-        Enumerate(target).Select(e => e.Target).FirstOrDefault(t => t.Equals(target, StringComparison.OrdinalIgnoreCase));
+    // The whole namespace is searched because a target from another program can hold a wildcard.
+    private string? Find(string target) =>
+        Enumerate(TargetName.Prefix(Namespace)).Select(e => e.Target).FirstOrDefault(t => t.Equals(target, StringComparison.OrdinalIgnoreCase));
 
     private static IReadOnlyList<RawEntry> Enumerate(string prefix)
     {

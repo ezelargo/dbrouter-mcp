@@ -93,6 +93,17 @@ public sealed class WindowsCredentialStoreTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task Deleting_a_name_with_a_wildcard_removes_only_that_entry()
+    {
+        var odd = $"DBRouterTest:{_profile}:a*b c";
+        WriteDirectly(odd);
+        await WriteAsync("kept", Name.Create("aXb"));
+
+        Assert.True(await _store.DeleteAsync(odd, Token));
+        Assert.Equal([$"DBRouterTest:{_profile}:aXb=kept"], await ReadAsync());
+    }
+
+    [Fact]
     public async Task Enumerates_the_whole_namespace_and_nothing_else()
     {
         await WriteAsync("one");
