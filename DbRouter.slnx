@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DbRouter.Cli/DbRouter.Cli.csproj" />
+    <Project Path="src/DbRouter.Core/DbRouter.Core.csproj" />
+    <Project Path="src/DbRouter.Providers.SqlServer/DbRouter.Providers.SqlServer.csproj" />
+    <Project Path="src/DbRouter.Stores.WindowsCredentialManager/DbRouter.Stores.WindowsCredentialManager.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DbRouter.Cli.Tests/DbRouter.Cli.Tests.csproj" />
+    <Project Path="tests/DbRouter.Core.Tests/DbRouter.Core.Tests.csproj" />
+    <Project Path="tests/DbRouter.Providers.SqlServer.Tests/DbRouter.Providers.SqlServer.Tests.csproj" />
+    <Project Path="tests/DbRouter.Stores.WindowsCredentialManager.Tests/DbRouter.Stores.WindowsCredentialManager.Tests.csproj" />
+  </Folder>
+</Solution>

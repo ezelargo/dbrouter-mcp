@@ -30,10 +30,10 @@ Source projects under `src/`, test projects under `tests/`, as listed in plan.md
 
 **Purpose**: Solution skeleton that builds and runs an empty test suite on .NET 10.
 
-- [ ] T001 Create `DbRouter.slnx`, `global.json` (SDK 10.0.405, `rollForward: latestFeature`), `Directory.Build.props` (net10.0, nullable, implicit usings, warnings as errors, .NET analyzers) and `Directory.Packages.props` with the package versions from plan.md Technical Context, at the repository root
-- [ ] T002 [P] Create the four source projects with their references (Cli → Core, Stores.WindowsCredentialManager, Providers.SqlServer; Stores and Providers → Core) in `src/DbRouter.Core/DbRouter.Core.csproj`, `src/DbRouter.Stores.WindowsCredentialManager/DbRouter.Stores.WindowsCredentialManager.csproj`, `src/DbRouter.Providers.SqlServer/DbRouter.Providers.SqlServer.csproj` and `src/DbRouter.Cli/DbRouter.Cli.csproj` (executable, `AssemblyName` `dbrouter`)
-- [ ] T003 [P] Create the four xUnit v3 test projects in `tests/DbRouter.Core.Tests/`, `tests/DbRouter.Providers.SqlServer.Tests/`, `tests/DbRouter.Cli.Tests/` and `tests/DbRouter.Stores.WindowsCredentialManager.Tests/`, each referencing the project it tests
-- [ ] T004 Confirm `.gitignore` covers `bin/` and `obj/`, then check that `dotnet build` and `dotnet test` succeed from the repository root
+- [x] T001 Create `DbRouter.slnx`, `global.json` (SDK 10.0.405, `rollForward: latestFeature`), `Directory.Build.props` (net10.0, nullable, implicit usings, warnings as errors, .NET analyzers) and `Directory.Packages.props` with the package versions from plan.md Technical Context, at the repository root
+- [x] T002 [P] Create the four source projects with their references (Cli → Core, Stores.WindowsCredentialManager, Providers.SqlServer; Stores and Providers → Core) in `src/DbRouter.Core/DbRouter.Core.csproj`, `src/DbRouter.Stores.WindowsCredentialManager/DbRouter.Stores.WindowsCredentialManager.csproj`, `src/DbRouter.Providers.SqlServer/DbRouter.Providers.SqlServer.csproj` and `src/DbRouter.Cli/DbRouter.Cli.csproj` (executable, `AssemblyName` `dbrouter`)
+- [x] T003 [P] Create the four xUnit v3 test projects in `tests/DbRouter.Core.Tests/`, `tests/DbRouter.Providers.SqlServer.Tests/`, `tests/DbRouter.Cli.Tests/` and `tests/DbRouter.Stores.WindowsCredentialManager.Tests/`, each referencing the project it tests
+- [x] T004 Confirm `.gitignore` covers `bin/` and `obj/`, then check that `dotnet build` and `dotnet test` succeed from the repository root
 
 **Checkpoint**: empty solution builds and tests run.
 
