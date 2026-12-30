@@ -18,6 +18,7 @@ Stored connections (profile, connection definition, entry validity) are defined 
 | Environment filter | `--env` | optional valid name; serve only connections of this environment |
 | Max concurrent calls | `--max-concurrency` | integer 1–64; default 8 |
 | Log SQL text | `--log-sql` | switch; off by default |
+| Read-only instance | `--read-only` | switch; off by default; when on, every served connection is read-only (spec FR-024) |
 
 ## Connection view (what `list_connections` returns)
 
@@ -55,5 +56,5 @@ Built fresh on every tool call from the store (research R6). Never contains the 
 ## Error kinds
 
 `UnknownConnection`, `UnavailableConnection`, `EmptySql`, `ReadOnlyRefused`, `Unreachable`,
-`LoginFailed`, `Timeout`, `DatabaseError` (server message and number, with the safety net of
+`LoginFailed`, `Timeout`, `StoreError` (the store could not be read; sanitized message from the store), `DatabaseError` (server message and number, with the safety net of
 research R5), `Internal` (fixed text only).

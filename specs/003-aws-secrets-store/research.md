@@ -43,6 +43,10 @@ tools and their rules).
   means read-only; an invalid connection makes only that connection unavailable; an invalid
   document makes every connection of that secret unavailable with the reason. Secrets Manager's
   64 KB limit holds about 150 connections per profile and environment.
+- **Case**: AWS secret names are case-sensitive while profile and environment names are not. The
+  instance lists `<prefix>` secrets and matches the profile and environment parts ignoring case, so
+  `--profile companya` finds `dbrouter/companyA/prod`; with `--env` it tries the exact name first.
+- **Size**: feature 001's 2,560-byte limit applies only to Credential Manager; it is not checked here.
 - **Discovery**: with `--env`, the instance reads exactly one secret by name (needs only
   `secretsmanager:GetSecretValue` on it). Without `--env`, it lists secrets whose name starts with
   `<prefix><profile>/` (also needs `secretsmanager:ListSecrets`) and reads each.
@@ -69,8 +73,9 @@ tools and their rules).
   - access denied → `Access denied to secret '<name>'.`;
   - secret not found → `Secret '<name>' was not found.`;
   - network failure → `AWS could not be reached.`
-- SDK exception messages are never returned (they can include request details); they are logged to
-  stderr only after the same secret-safety scrub as feature 002.
+- SDK exception messages are never returned or logged (they can include request details); the
+  stderr log gets only the exception type, the AWS error code and the secret name. In tool results
+  these errors use feature 002's `StoreError` kind with the fixed texts above.
 
 ## R5. Local AWS emulator for tests
 

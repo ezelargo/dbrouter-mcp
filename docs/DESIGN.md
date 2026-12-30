@@ -1,6 +1,6 @@
 # DB Router MCP — design notes
 
-Working document. It records the goals and the decisions taken so far, and the questions still open. Update it as decisions change.
+Working document. It records the goals and the decisions taken so far, and the questions still open. Update it as decisions change. The detailed, approved definitions are in `specs/` (001 Credential Manager store, 002 MCP query router, 003 AWS Secrets Manager store).
 
 ## Problem
 
@@ -12,26 +12,30 @@ What works well with one MCP per database, and must be kept: **the name tells th
 
 1. **One process for all connections.** A single server instance holds every connection and routes each query by connection name.
 2. **Name-based routing.** Connections have descriptive names (`clientA_dev`, `clientA_prod`). The agent lists them and passes the name in every call.
-3. **Lazy connections.** Nothing is opened at startup; a connection is opened on first use.
-4. **No credentials on disk.** Connection details are fetched at runtime from a secret store and kept only in memory. The first source is AWS Secrets Manager, authenticated with the user's existing AWS profile (typically AWS SSO, whose tokens are temporary).
-5. **Read-only where it matters.** Each connection can be marked read-only (for example production), and the server enforces it.
+3. **Lazy connections.** Nothing is read or opened at startup. A profile's definitions are read on the first tool call and kept in memory; a database connection is opened on its first use.
+4. **No credentials on disk.** Connection details live in a secret store and are kept only in memory by the server. Two stores, one per server instance: Windows Credential Manager for individual daily use, and AWS Secrets Manager as the team's shared source, authenticated with the user's existing AWS profile (typically AWS SSO).
+5. **Read-only where it matters.** Each connection is read-only unless marked writable, and a whole instance can be forced read-only (for example the one serving production). The server enforces it in two layers: a statement allowlist checked before running, and a transaction that is always rolled back.
 6. **Engine-agnostic core.** SQL Server is the first engine. Engine-specific code lives behind a provider interface so MySQL can be added later without touching the core.
 
 ## Planned tools
 
-- `list_connections` — names and non-secret metadata (engine, environment, read-only flag). Never returns credentials.
+- `list_connections(tenant?)` — names and non-secret metadata (tenant, engine, environment, read-only flag, availability). Never returns credentials.
 - `execute_sql(connection, sql)` — runs a query on the named connection.
 - `list_schemas(connection)`
 - `list_tables(connection, schema?)`
 
 Keep the tool count small and constant: it must not grow with the number of connections.
 
-## Configuration (draft)
+## Organization and configuration
 
-- The MCP config holds only non-secret settings, for example the AWS profile name and the secret name prefix.
-- The server discovers the secrets under the prefix and builds the connection list from them.
-- When the AWS session has expired, the server returns a clear error telling the user to log in again (for example `aws sso login --profile <name>`), instead of failing silently.
-- Other connection sources (environment variables, a local file) may exist for development and testing, behind the same interface.
+- **Profile**: a company or product (for example `companyA`). One server instance serves one profile, optionally filtered by environment (`--env prod`) and optionally forced read-only (`--read-only`).
+- **Tenant**: optional client inside a profile (for example `clientA`); shared databases have none.
+- **Environment**: `dev`, `test`, `prod` or any valid name.
+- **Connection name**: unique in the profile (for example `clientA_prod`); the agent routes by it.
+- The agent's MCP configuration holds only non-secret settings: store, profile, filters, limits.
+- **Windows store**: one Credential Manager entry per connection, target `DBRouter:<profile>:<connection>`, managed with the `dbrouter connections` / `profiles` / `purge` commands, so nothing is left behind.
+- **AWS store**: one secret per profile and environment (`dbrouter/<profile>/<environment>`), managed by infrastructure and only read by the tool; refreshed every 5 minutes (configurable) and after a database login failure. An expired AWS session gives a clear error with the `aws sso login` command.
+- Limits are configurable: rows per result (500), timeout (30 s), cell length, binary preview and concurrent calls (8).
 
 ## Provider interface (engine-specific parts)
 
@@ -55,9 +59,11 @@ The project started from [Aaronontheweb/mssql-mcp](https://github.com/Aarononthe
 
 This project starts on current versions of the MCP SDK and `Microsoft.Data.SqlClient`.
 
+## Decided
+
+- Target framework: .NET 10 (LTS).
+- Secret layout and refresh: see the AWS store above (spec 003).
+
 ## Open questions
 
-- Secret layout: one secret per client with all its environments inside, or one secret per connection.
-- How long to cache fetched secrets in memory, and how to refresh them.
-- Target framework: .NET 9 is installed; consider the current LTS.
 - Distribution: build from source, a release binary, or a `dotnet tool`.

@@ -8,7 +8,7 @@ description: "Task list for feature 002, MCP query router"
 **Input**: Design documents from `/specs/002-mcp-query-router/`
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, contracts/mcp-tools.md,
-quickstart.md; feature 001 fully implemented (projects, `Name`, `EntryReader`, `IConnectionStore`,
+quickstart.md; feature 001 fully implemented (projects, `Name`, `EntryReader`, `IConnectionSource`,
 `IEngineValidator`, `InMemoryConnectionStore`, `FakeConsole`, `Program.cs`).
 
 **Tests**: Included (constitution principle VII; SC-003, SC-004, SC-006 need automated tests).
@@ -39,11 +39,11 @@ quickstart.md; feature 001 fully implemented (projects, `Name`, `EntryReader`, `
 - [ ] T006 Define the provider interface (read-only check, execute, list schemas, list tables, each taking a connection definition, the read-only flag and `QueryOptions`) and a provider registry by engine in `src/DbRouter.Core/Providers/IDatabaseProvider.cs` and `src/DbRouter.Core/Providers/ProviderRegistry.cs`
 - [ ] T007 [P] Write tests for the result table (cases copied from the original's behavior: headers, `-+-` separator, minimum width 10, `NULL`, row count line, no rows, rows affected; plus several result sets, truncation note with the configured value, cell cut, binary preview) in `tests/DbRouter.Core.Tests/ResultTableFormatterTests.cs`
 - [ ] T008 Implement the result table in `src/DbRouter.Core/Queries/ResultTableFormatter.cs`, per research.md R4
-- [ ] T009 [P] Write tests for the connection catalog (profile re-read on every call, environment filter, tenant filter ignoring case, invalid entries listed as unavailable with reason, unknown and filtered-out names give an error listing only served names, empty profile hint) in `tests/DbRouter.Core.Tests/ConnectionCatalogTests.cs`
-- [ ] T010 Implement the connection catalog in `src/DbRouter.Core/Routing/ConnectionCatalog.cs`, per research.md R6 and R10, data-model.md Server settings.Environment filter, data-model.md Connection view.Name, Connection view.Tenant, Connection view.Engine, Connection view.Environment, Connection view.Read-only and Connection view.Available
+- [ ] T009 [P] Write tests for the connection catalog (profile re-read on every call, environment filter passed down to the source, `--read-only` instance shows every connection as read-only whatever its flag, tenant filter ignoring case, invalid entries listed as unavailable with reason, unknown and filtered-out names give an error listing only served names, empty profile hint) in `tests/DbRouter.Core.Tests/ConnectionCatalogTests.cs`
+- [ ] T010 Implement the connection catalog `ConnectionCatalog(IConnectionSource, profile, environment filter, read-only instance)` in `src/DbRouter.Core/Routing/ConnectionCatalog.cs`, per research.md R6 and R10, spec FR-024, data-model.md Server settings.Read-only instance, data-model.md Server settings.Environment filter, data-model.md Connection view.Name, Connection view.Tenant, Connection view.Engine, Connection view.Environment, Connection view.Read-only and Connection view.Available
 - [ ] T011 [P] Implement a fake provider that records calls and opened connections in `tests/DbRouter.Cli.Tests/Fakes/FakeDatabaseProvider.cs`
-- [ ] T012 [P] Write tests for `serve` options (store and profile required, `windows` only, profile and `--env` must be valid names, limit ranges, exit code 2 with a stderr message) in `tests/DbRouter.Cli.Tests/ServeOptionsTests.cs`
-- [ ] T013 Implement `dbrouter serve` (options, generic host, MCP stdio transport, console logging to stderr for every level, tool registration, no store or database access before the first tool call) in `src/DbRouter.Cli/Commands/ServeCommand.cs` and register it in `src/DbRouter.Cli/Program.cs`, per contracts/mcp-tools.md (Command) and data-model.md Server settings.Store type and Server settings.Profile
+- [ ] T012 [P] Write tests for `serve` options (store and profile required, `windows` only in this feature, profile and `--env` must be valid names, `--read-only` switch, limit ranges, exit code 2 with a stderr message) in `tests/DbRouter.Cli.Tests/ServeOptionsTests.cs`
+- [ ] T013 Implement `dbrouter serve` (options including `--read-only`, the test-only `DBROUTER_TEST_NAMESPACE` override with a warning, generic host, MCP stdio transport, console logging to stderr for every level, tool registration, no store or database access before the first tool call) in `src/DbRouter.Cli/Commands/ServeCommand.cs` and register it in `src/DbRouter.Cli/Program.cs`, per contracts/mcp-tools.md (Command) and data-model.md Server settings.Store type and Server settings.Profile
 - [ ] T014 [P] Write tests for the tool call pipeline (at most `--max-concurrency` calls run at once, waiting counts against the timeout, one log line per call with time, connection, tool, duration, rows and outcome, SQL text only with `--log-sql`) in `tests/DbRouter.Cli.Tests/ToolCallPipelineTests.cs`
 - [ ] T015 Implement the tool call pipeline in `src/DbRouter.Cli/Mcp/ToolCallPipeline.cs`, per spec FR-021, FR-022 and research.md R10
 
@@ -99,7 +99,7 @@ is unchanged.
 
 ## Phase 6: User Story 4 - Several MCP instances side by side (Priority: P3)
 
-- [ ] T030 [US4] Write process tests that start `dbrouter serve` as a child process against temporary profiles (unique names, removed in `finally`): MCP handshake works, stdout carries only protocol messages, the server is ready within 2 seconds (SC-002), two instances with different profiles or `--env` filters each see only their own connections, and a connection added with the store while running appears on the next call (FR-016), in `tests/DbRouter.Cli.Tests/Process/ServeProcessTests.cs`
+- [ ] T030 [US4] Write process tests that start `dbrouter serve` as a child process against temporary profiles under the test namespace `DBRouterTest` (selected by the test-only environment variable `DBROUTER_TEST_NAMESPACE`, which logs a warning when used; unique names, removed in `finally`; Windows-only): MCP handshake works, `tools/list` returns exactly the four tools and none of them writes to the store (FR-004, FR-018), a `--read-only` instance refuses a change on a writable connection (FR-024), stdout carries only protocol messages, the server is ready within 2 seconds (SC-002), two instances with different profiles or `--env` filters each see only their own connections, and a connection added with the store while running appears on the next call (FR-016), in `tests/DbRouter.Cli.Tests/Process/ServeProcessTests.cs`
 
 **Checkpoint**: all user stories work.
 

@@ -17,7 +17,7 @@ removable with the tool's own commands."
 ### User Story 1 - Add and list connections in a profile (Priority: P1)
 
 A developer who works with many databases stores each connection once, under a profile (for example
-`clientA`), and can later see which connections that profile holds, without the secret ever being
+`companyA`), and can later see which connections that profile holds, without the secret ever being
 shown on screen, typed as a command argument, or written to a file.
 
 **Why this priority**: Without stored connections nothing else in DB Router MCP can work. This is
@@ -29,10 +29,10 @@ the terminal output or command history.
 
 **Acceptance Scenarios**:
 
-1. **Given** an empty profile `clientA`, **When** the developer adds connection `clientA_dev` with
+1. **Given** an empty profile `companyA`, **When** the developer adds connection `clientA_dev` with
    environment `dev` and types the connection string at a hidden prompt, **Then** one entry
-   `DBRouter:clientA:clientA_dev` exists and the command confirms it without showing the secret.
-2. **Given** profile `clientA` with connections `clientA_dev` and `clientA_prod`, **When** the
+   `DBRouter:companyA:clientA_dev` exists and the command confirms it without showing the secret.
+2. **Given** profile `companyA` with connections `clientA_dev` and `clientA_prod`, **When** the
    developer lists the profile's connections, **Then** both are shown with name, engine,
    environment and read-only flag, and no part of either connection string is shown.
 3. **Given** a connection added without saying it is writable, **When** it is listed, **Then** it
@@ -56,7 +56,7 @@ gone from Windows Credential Manager and from the list.
 
 **Acceptance Scenarios**:
 
-1. **Given** connection `clientA_dev` in profile `clientA`, **When** the developer removes it and
+1. **Given** connection `clientA_dev` in profile `companyA`, **When** the developer removes it and
    confirms, **Then** its entry no longer exists and the list no longer shows it.
 2. **Given** the same connection, **When** the developer removes it and declines the confirmation,
    **Then** nothing changes.
@@ -79,11 +79,11 @@ that only the other profile's entries remain.
 
 **Acceptance Scenarios**:
 
-1. **Given** profiles `clientA` (3 connections) and `external` (1 connection), **When** the
+1. **Given** profiles `companyA` (3 connections) and `external` (1 connection), **When** the
    developer lists profiles, **Then** both are shown with their connection counts.
 2. **Given** those profiles, **When** the developer removes profile `external` and confirms,
-   **Then** all of its entries are gone and `clientA` is untouched.
-3. **Given** profile `clientA`, **When** the developer removes it and declines the confirmation,
+   **Then** all of its entries are gone and `companyA` is untouched.
+3. **Given** profile `companyA`, **When** the developer removes it and declines the confirmation,
    **Then** nothing changes.
 
 ---
@@ -145,15 +145,16 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
   echo it, and MUST NOT accept the connection string as a command argument, option or environment
   variable.
 - **FR-007**: When adding a connection, the developer MUST be able to set the profile, engine
-  (default `sqlserver`), environment and whether the connection is writable. A connection is
+  (default `sqlserver`), tenant (optional), environment and whether the connection is writable. A connection is
   read-only unless it is explicitly marked writable.
 - **FR-008**: Adding a connection whose name already exists in the profile MUST fail and say so,
   unless the developer passes an explicit replace option; with that option the command MUST still
   ask for confirmation before replacing the entry. This is how an existing connection is changed
   (for example after a password change).
-- **FR-009**: `connections list` MUST show, for each connection in a profile, its name, engine,
+- **FR-009**: `connections list` MUST show, for each connection in a profile, its name, tenant, engine,
   environment, read-only flag and whether the entry is valid, and MUST NOT show any part of the
-  connection string by default. With an explicit details option it MUST also show the server and
+  connection string by default. An optional tenant option MUST limit the list to that tenant
+  (ignoring case). With an explicit details option it MUST also show the server and
   database names, and never the user name, password or any other part of the connection string.
 - **FR-010**: `connections remove <name>` MUST delete that connection's entry after confirmation.
 - **FR-011**: `profiles list` MUST show every profile that has at least one `DBRouter:` entry, with

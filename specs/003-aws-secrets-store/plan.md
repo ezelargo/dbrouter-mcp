@@ -47,7 +47,7 @@ round trip
 | I. Spec-driven, small steps | Pass | Approved spec; plan stops for review |
 | II. Secrets never leave memory | Pass | AWS is a supported store; secrets only in memory; read-only source type; SDK messages never returned |
 | III. Read-only enforced by the server | Pass | Unchanged from 002; missing `readOnly` means read-only |
-| IV. One process, name-based routing | Pass | Same tools and instance model; lazy AWS access |
+| IV. One process, name-based routing | Pass | Same tools and instance model; AWS read on first call (constitution 1.0.1) |
 | V. Engine-agnostic core | Pass | AWS code in its own store project behind `IConnectionSource` |
 | VI. Protocol hygiene, clear errors | Pass | Actionable AWS messages, including the login command |
 | VII. Tested behavior | Pass | Emulator integration tests, fake-credential tests for expiry, secret sentinel |
@@ -78,7 +78,8 @@ specs/003-aws-secrets-store/
 
 ```text
 src/
-├── DbRouter.Core/Stores/IConnectionSource.cs          # read contract (split from IConnectionStore)
+├── DbRouter.Core/Stores/IConnectionSource.cs          # read contract, created by feature 001 T012
+├── DbRouter.Core/Stores/IRefreshableSource.cs         # invalidate after a login failure
 ├── DbRouter.Stores.AwsSecretsManager/                 # new project
 │   ├── AwsStoreOptions.cs
 │   ├── ProfileSecretDocument.cs                       # JSON format, research R2

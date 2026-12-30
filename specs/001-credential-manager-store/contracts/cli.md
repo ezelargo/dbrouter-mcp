@@ -82,5 +82,6 @@ external     1            1
 
 ## Platform
 
-On an operating system other than Windows every command fails with exit code 1 and the message
-`Windows Credential Manager is only available on Windows.`
+On an operating system other than Windows every command that uses the Windows store fails with
+exit code 1 and the message `Windows Credential Manager is only available on Windows.` (Feature 003
+adds an AWS store that is not limited to Windows.)

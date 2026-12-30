@@ -105,8 +105,8 @@ like `connections list` does for Credential Manager, with no secret.
 - **FR-001**: `dbrouter serve` MUST accept `aws` as store type, with the same profile, environment
   filter, limits and tools as feature 002.
 - **FR-002**: The AWS configuration MUST consist only of non-secret settings: AWS profile name
-  (optional; the default AWS credential chain is used when absent), region (optional) and secret
-  name prefix (optional; default `dbrouter/`).
+  (optional; the default AWS credential chain is used when absent), region (optional), secret
+  name prefix (optional; default `dbrouter/`) and refresh time (FR-006).
 - **FR-003**: Connection definitions in AWS MUST use the same versioned format as feature 001
   (format version, engine, tenant, environment, read-only flag, connection string); a missing
   read-only flag means read-only.

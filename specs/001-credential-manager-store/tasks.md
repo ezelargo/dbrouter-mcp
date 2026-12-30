@@ -49,13 +49,13 @@ and CLI plumbing that every command needs.
 ### Core model
 
 - [ ] T005 [P] Write tests for names (allowed characters, length limits, case-insensitive equality, original casing kept, hostile inputs such as `:`, spaces, control characters, Unicode look-alikes, empty) in `tests/DbRouter.Core.Tests/NameTests.cs`, per data-model.md Names
-- [ ] T006 Implement the name value type in `src/DbRouter.Core/Names/Name.cs`, per data-model.md Names; it is the type of data-model.md Connection definition.Profile, Connection definition.Connection name and Connection definition.Environment
+- [ ] T006 Implement the name value type in `src/DbRouter.Core/Names/Name.cs`, per data-model.md Names; it is the type of data-model.md Connection definition.Profile, Connection definition.Connection name, Connection definition.Tenant and Connection definition.Environment
 - [ ] T007 [P] Implement `ConnectionDefinition` and `Engine` in `src/DbRouter.Core/Connections/ConnectionDefinition.cs`, citing data-model.md Connection definition.Engine, Connection definition.Tenant, Connection definition.Environment, Connection definition.Read-only and Connection definition.Connection string; `ToString` MUST NOT include the connection string
 - [ ] T008 [P] Write tests for target names (format `DBRouter:<profile>:<connection>`, parse back, configurable namespace, malformed targets reported as malformed) in `tests/DbRouter.Core.Tests/TargetNameTests.cs`
 - [ ] T009 Implement target name formatting and parsing with a namespace parameter in `src/DbRouter.Core/Connections/TargetName.cs`, per data-model.md Credential Manager entry.Target name
-- [ ] T010 [P] Write tests for the definition format (round trip, missing `readOnly` reads as true, missing `tenant` reads as no tenant, unknown or newer `formatVersion` is invalid with reason, bad JSON is invalid, serialized size over 2,560 bytes rejected) in `tests/DbRouter.Core.Tests/DefinitionSerializerTests.cs`
+- [ ] T010 [P] Write tests for the definition format (round trip, missing `readOnly` reads as true, missing `tenant` reads as no tenant, unknown or newer `formatVersion` is invalid with reason, bad JSON is invalid, serialized size over 2,560 bytes rejected when writing to Credential Manager only, never when reading) in `tests/DbRouter.Core.Tests/DefinitionSerializerTests.cs`
 - [ ] T011 Implement the versioned JSON format with a source-generated `System.Text.Json` context in `src/DbRouter.Core/Connections/DefinitionSerializer.cs`, per data-model.md Blob format, version 1, data-model.md Connection definition.Format version and data-model.md Credential Manager entry.Blob (size limit)
-- [ ] T012 Define the store and engine contracts: `src/DbRouter.Core/Stores/IConnectionSource.cs` (enumerate and read raw entries; read-only, also implemented by the AWS store of feature 003) and `src/DbRouter.Core/Stores/IConnectionStore.cs` (extends it with write, overwrite, delete) and `src/DbRouter.Core/Engines/IEngineValidator.cs` (validate a connection string, return validity, server and database, never the parser's message)
+- [ ] T012 Define the store and engine contracts: `src/DbRouter.Core/Stores/IConnectionSource.cs` (read-only, also implemented by the AWS store of feature 003: `ReadProfileAsync(Name profile, Name? environment, CancellationToken)` returning the profile's raw entries, the environment letting a source read less) and `src/DbRouter.Core/Stores/IConnectionStore.cs` (extends it with `EnumerateAllAsync` for `profiles list` and `purge`, write, overwrite and delete; all asynchronous) and `src/DbRouter.Core/Engines/IEngineValidator.cs` (validate a connection string, return validity, server and database, never the parser's message)
 - [ ] T013 Implement entry classification (valid, invalid with reason, malformed target) in `src/DbRouter.Core/Connections/EntryReader.cs`, per data-model.md Entry validity, with tests in `tests/DbRouter.Core.Tests/EntryReaderTests.cs`
 
 ### SQL Server validation
@@ -72,7 +72,7 @@ and CLI plumbing that every command needs.
 ### CLI plumbing
 
 - [ ] T019 [P] Implement the console abstraction (stdout, stderr, key reading, redirected-input and interactive checks) in `src/DbRouter.Cli/Console/IConsole.cs` and `src/DbRouter.Cli/Console/SystemConsole.cs`
-- [ ] T020 [P] Implement test fakes `InMemoryConnectionStore` and `FakeConsole` (scripted keys and answers, captured output) in `tests/DbRouter.Cli.Tests/Fakes/`
+- [ ] T020 [P] Create the shared test-support project `tests/DbRouter.TestSupport/` (referenced by every test project) with the fakes `InMemoryConnectionStore` and `FakeConsole` (scripted keys and answers, captured output)
 - [ ] T021 Write tests for the hidden prompt (nothing echoed, Backspace, Enter, Ctrl+C cancels) and for confirmations (`y`/`yes` in any case accept, anything else declines, no terminal without `--yes` fails) in `tests/DbRouter.Cli.Tests/PromptTests.cs`
 - [ ] T022 Implement the hidden prompt, confirmation helper and exit codes in `src/DbRouter.Cli/Console/HiddenPrompt.cs`, `src/DbRouter.Cli/Console/Confirmation.cs` and `src/DbRouter.Cli/ExitCodes.cs`, per research.md R5 and contracts/cli.md (Confirmation rules, Exit codes)
 - [ ] T023 Implement `Program.cs` with the `System.CommandLine` root command, dependency wiring (real store with namespace `DBRouter`, SQL Server validator), a top-level handler that never prints exception messages, and the non-Windows message behind an injectable platform check, in `src/DbRouter.Cli/Program.cs`, per contracts/cli.md (Platform)
@@ -91,8 +91,8 @@ connections without showing secrets.
 
 ### Tests for User Story 1
 
-- [ ] T024 [P] [US1] Write tests for `connections add` (success message, first connection creates the profile, existing profile casing reused when typed differently (FR-019), read-only by default, `--tenant` stored and optional, `--writable`, `--env` required, duplicate name in another case fails with 1 and suggests `--replace`, `--replace` declined gives 3 and changes nothing, `--replace --yes` overwrites, redirected input gives 2, invalid connection string gives the fixed message, too-large definition rejected, invalid names give 2, Ctrl+C writes nothing) in `tests/DbRouter.Cli.Tests/ConnectionsAddCommandTests.cs`
-- [ ] T025 [P] [US1] Write tests for `connections list` (columns and values including tenant, `--tenant` filter ignoring case, invalid entries shown with reason only, `--details` adds only server and database, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ConnectionsListCommandTests.cs`
+- [ ] T024 [P] [US1] Write tests for `connections add` (success message, first connection creates the profile, existing profile casing reused when typed differently (FR-019), read-only by default, `--tenant` stored and optional, `--writable`, `--env` required, missing `--profile` gives 2, duplicate name in another case fails with 1 and suggests `--replace`, `--replace` declined gives 3 and changes nothing, `--replace --yes` overwrites, redirected input gives 2, invalid connection string gives the fixed message, too-large definition rejected, invalid names give 2, Ctrl+C writes nothing) in `tests/DbRouter.Cli.Tests/ConnectionsAddCommandTests.cs`
+- [ ] T025 [P] [US1] Write tests for `connections list` (columns and values including tenant, `--tenant` filter ignoring case, missing `--profile` gives 2, invalid entries shown with reason only, `--details` adds only server and database, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ConnectionsListCommandTests.cs`
 
 ### Implementation for User Story 1
 
@@ -112,7 +112,7 @@ connections without showing secrets.
 **Independent Test**: add a connection, remove it after confirming, and check it is gone from
 Windows Credential Manager and from the list.
 
-- [ ] T030 [P] [US2] Write tests for `connections remove` (shows what will be deleted, confirm removes, decline gives 3, `--yes`, unknown name gives 1 and lists existing connections, invalid entries with a valid connection name can be removed, unknown profile gives 1 and lists profiles) in `tests/DbRouter.Cli.Tests/ConnectionsRemoveCommandTests.cs`
+- [ ] T030 [P] [US2] Write tests for `connections remove` (shows what will be deleted, confirm removes, decline gives 3, `--yes`, unknown name gives 1 and lists existing connections, invalid entries with a valid connection name can be removed, missing `--profile` gives 2, unknown profile gives 1 and lists profiles) in `tests/DbRouter.Cli.Tests/ConnectionsRemoveCommandTests.cs`
 - [ ] T031 [US2] Implement `connections remove` and register it in `src/DbRouter.Cli/Commands/ConnectionsRemoveCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-010, FR-014
 
 **Checkpoint**: User Stories 1 and 2 work independently.
@@ -126,7 +126,7 @@ Windows Credential Manager and from the list.
 **Independent Test**: create two profiles, list them, remove one after confirming, and check only
 the other remains.
 
-- [ ] T032 [P] [US3] Write tests for `profiles list` (counts, invalid counts, `(malformed)` group, empty message with exit 0) and `profiles remove` (removes only that profile, decline gives 3, `--yes`, unknown profile gives 1) in `tests/DbRouter.Cli.Tests/ProfilesCommandsTests.cs`
+- [ ] T032 [P] [US3] Write tests for `profiles list` (counts, invalid counts, `(malformed)` group, empty message with exit 0) and `profiles remove` (removes only that profile, decline gives 3, `--yes`, unknown profile gives 1 and lists existing profiles) in `tests/DbRouter.Cli.Tests/ProfilesCommandsTests.cs`
 - [ ] T033 [US3] Implement `profiles list` in `src/DbRouter.Cli/Commands/ProfilesListCommand.cs`, per contracts/cli.md and spec FR-011
 - [ ] T034 [US3] Implement `profiles remove` and register the `profiles` group in `src/DbRouter.Cli/Commands/ProfilesRemoveCommand.cs` and `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-012, FR-014
 
@@ -155,7 +155,7 @@ remains while other credentials are untouched.
 - [ ] T039 [P] Update `docs/DESIGN.md` (secret stores decided: Credential Manager and AWS, one per instance; entry layout; single `dbrouter` executable; .NET 10; resolved open questions) and add build and usage instructions to `README.md`
 - [ ] T040 Run `dotnet list package --vulnerable --include-transitive`; it MUST report nothing for shipped projects, or each exception is recorded in plan.md with a reason
 - [ ] T041 Run the quickstart.md scenarios with the maintainer and record the result in `specs/001-credential-manager-store/quickstart.md`
-- [ ] T042 [P] Write a test that every command fails with exit code 1 and the message from contracts/cli.md (Platform) when the platform check reports a non-Windows system, using an injectable platform check, in `tests/DbRouter.Cli.Tests/PlatformTests.cs`
+- [ ] T042 [P] Write a test that every command using the Windows store fails with exit code 1 and the message from contracts/cli.md (Platform) when the platform check reports a non-Windows system, using an injectable platform check, in `tests/DbRouter.Cli.Tests/PlatformTests.cs`
 
 ---
 

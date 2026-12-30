@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-26
 
-**Status**: Draft
+**Status**: Approved
 
 **Input**: User description: "Feature 002: MCP server that routes queries to many SQL Server
 connections from one process. Builds on feature 001. The `dbrouter serve` command runs an MCP
@@ -139,7 +139,7 @@ connections and refuses the other's names.
   input and output.
 - **FR-002**: The server configuration MUST consist only of non-secret settings: store type
   (`windows` in this feature), profile name, optional environment filter (FR-023), the optional
-  limits of FR-012 and FR-022, and the SQL logging switch of FR-021.
+  limits of FR-012 and FR-022, the SQL logging switch of FR-021 and the read-only switch of FR-024.
 - **FR-003**: One server instance MUST serve every connection stored under its configured profile,
   and nothing outside it.
 - **FR-004**: The server MUST expose exactly four tools: `list_connections`, `execute_sql`,
@@ -193,11 +193,15 @@ connections and refuses the other's names.
 - **FR-023**: An optional environment filter in the configuration MUST make an instance serve only
   the profile's connections of that environment (for example one instance for all `prod`
   connections); connections of other environments are treated as unknown.
+- **FR-024**: An optional read-only switch in the configuration MUST make every connection served
+  by that instance read-only, whatever its own flag says (for example on the instance that serves
+  `prod`). With the switch on, no connection of that instance can run a change; `list_connections`
+  MUST show every connection as read-only. Without it, each connection's own flag applies.
 
 ### Key Entities
 
 - **Server instance**: one running `serve` process, bound to one store type and one profile.
-- **Connection** (from feature 001): name, engine, environment, read-only flag; the secret part is
+- **Connection** (from feature 001): name, tenant, engine, environment, read-only flag; the secret part is
   only ever held in the server's memory.
 - **Query request**: connection name and SQL text.
 - **Query result**: one or more result sets (columns, rows) or rows affected, plus notes (cut at
@@ -245,6 +249,8 @@ connections and refuses the other's names.
   read-only system procedures (FR-010).
 - Q: Result format? → A: Plain-text table, as in the original server (FR-013).
 - Q: Changes made with the CLI while the server runs? → A: Seen on the next tool call (FR-016).
+- Q: Can a whole instance be forced read-only, for example the production one? → A: Yes, with a
+  read-only switch that overrides every connection's flag (FR-024).
 - Q: Which limits are configurable? → A: All of them (rows, timeout, cell length, binary preview), each with a default (FR-012).
 - Q: How are multitenant products served? → A: One instance per profile (a company or product)
   serves all its tenants; connections carry an optional tenant shown by `list_connections`, which

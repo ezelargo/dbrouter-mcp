@@ -84,7 +84,7 @@ global.json                      # pins the .NET 10 SDK
 
 src/
 ├── DbRouter.Core/               # names, ConnectionDefinition, versioned JSON format,
-│                                # IConnectionStore, IEngineValidator, entry validity
+│                                # IConnectionSource, IConnectionStore, IEngineValidator, entry validity
 ├── DbRouter.Stores.WindowsCredentialManager/
 │                                # P/Invoke wrapper, store implementation (namespace parameter)
 ├── DbRouter.Providers.SqlServer/

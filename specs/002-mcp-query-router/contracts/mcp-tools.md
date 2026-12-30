@@ -7,7 +7,7 @@ Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-mode
 ```text
 dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 30]
                [--max-cell-chars 1000] [--max-binary-bytes 32]
-               [--env <environment>] [--max-concurrency 8] [--log-sql]
+               [--env <environment>] [--read-only] [--max-concurrency 8] [--log-sql]
 ```
 
 - Speaks MCP over stdin/stdout; logs only to stderr.

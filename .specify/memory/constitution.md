@@ -59,8 +59,9 @@ Rationale: agents make mistakes, and production data must survive them.
 - Every data tool MUST take the connection name as a parameter. Names (for example
   `clientA_dev`, `clientA_prod`) tell the agent which client and environment it queries.
 - The number of tools MUST stay constant; it MUST NOT grow with the number of connections.
-- Connections and secrets MUST be resolved lazily: nothing is fetched or opened at startup,
-  only on first use of a connection.
+- Connections and secrets MUST be resolved lazily: nothing is fetched or opened at startup.
+  A store MAY load a profile's definitions together on the first tool call (they stay in memory
+  only); a database connection MUST NOT be opened before its first use.
 - Listing connections MUST return only non-secret metadata (name, engine, environment,
   read-only flag).
 
@@ -134,4 +135,4 @@ Rationale: the security principles above are only as strong as their tests.
   recorded in the plan's Complexity Tracking with a justification and approved by the
   maintainer.
 
-**Version**: 1.0.0 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-23
+**Version**: 1.0.1 | **Ratified**: 2026-12-23 | **Last Amended**: 2026-12-30

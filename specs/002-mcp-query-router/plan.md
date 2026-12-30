@@ -48,7 +48,7 @@ layers; no secret in any output
 | I. Spec-driven, small steps | Pass | Approved spec; plan stops for review |
 | II. Secrets never leave memory | Pass | Secrets only from the store into memory; tools never take or return them; connection-phase messages never returned; safety-net scrub on query errors |
 | III. Read-only enforced by the server | Pass | Parser allowlist refusing unknowns (R2) plus rollback layer (R3); missing flag is read-only (feature 001) |
-| IV. One process, name-based routing | Pass | One instance per profile, four constant tools, lazy opening, list without secrets |
+| IV. One process, name-based routing | Pass | One instance per profile, four constant tools, profile read on first call (constitution 1.0.1), databases opened on first use, list without secrets |
 | V. Engine-agnostic core | Pass | Core defines the provider interface, result model and formatter; parser and driver only in the SQL Server provider |
 | VI. Protocol hygiene, clear errors | Pass | Logs to stderr; process test checks stdout; error kinds with valid-name lists; bounded, flagged results |
 | VII. Tested behavior | Pass | 50+ hostile read-only cases, formatter and error tests, real-database integration tests, secret sentinel and stdout tests |
