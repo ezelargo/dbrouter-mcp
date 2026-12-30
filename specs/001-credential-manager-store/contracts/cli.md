@@ -22,6 +22,26 @@ any part of a stored connection string.
 - On success prints: `Saved connection 'clientA_dev' in profile 'companyA' (tenant clientA,
   sqlserver, dev, read-only).`
 
+### `dbrouter connections add ... --from-config <file> --entry <entry> [--scope <scope>]`
+
+- Same as `connections add`, but the connection string is copied from the named entry of an agent
+  configuration file instead of the prompt. Works with redirected input.
+- `--scope` is needed only when the entry name appears in more than one scope of the file
+  (`user` or a project path); otherwise the command fails with exit code 1 and lists the scopes.
+- Unknown entry: exit code 1 and lists the entries that hold a connection string. Entry without a
+  connection string the engine accepts: exit code 1.
+
+### `dbrouter migrate scan --from <file> [--json]`
+
+- Reads a Claude Code JSON file (`~/.claude.json`, `.mcp.json` or any file with `mcpServers`,
+  including the per-project `projects.<path>.mcpServers` sections) or a Codex TOML file
+  (`~/.codex/config.toml`, `[mcp_servers.<name>]`); the format is chosen by the file extension.
+- Lists every entry with an environment variable whose value the engine accepts as a connection
+  string: `ENTRY`, `SCOPE`, `VARIABLE`, `SERVER`, `DATABASE`, `USER`. Never the password or any
+  other keyword. `--json` prints the same fields as JSON for the migration skill.
+- Missing or unreadable file, or invalid JSON/TOML: exit code 1, without quoting file content.
+- The file is never modified.
+
 ### `dbrouter connections list --profile <profile> [--tenant <tenant>] [--details]`
 
 ```text

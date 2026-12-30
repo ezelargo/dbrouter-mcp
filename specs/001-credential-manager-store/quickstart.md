@@ -43,5 +43,12 @@ real profiles are not touched.
 6. **No secret leaks (SC-003)**
    - Scroll back through the terminal and run `Get-History`: no connection string appears.
 
+7. **Migration (US5)** — with the maintainer's real agent configuration, through the skill.
+   - Ask the agent to migrate using `skills/dbrouter-migrate/SKILL.md` into profile `qs`.
+   - Check the agent only ran `dbrouter migrate scan` and `dbrouter connections add --from-config`
+     and never displayed a password; approve the proposed mapping.
+   - `dbrouter connections list --profile qs` shows the migrated connections; the agent
+     configuration file is unchanged; then `dbrouter profiles remove qs`.
+
 If a scenario was interrupted, clean up with `dbrouter profiles remove qs` and
 `dbrouter profiles remove qs2`.

@@ -89,11 +89,16 @@ src/
 │                                # P/Invoke wrapper, store implementation (namespace parameter)
 ├── DbRouter.Providers.SqlServer/
 │                                # SQL Server connection string validation and server/database read
-└── DbRouter.Cli/                # executable "dbrouter": commands, hidden prompt, confirmations
+└── DbRouter.Cli/                # executable "dbrouter": commands, hidden prompt, confirmations,
+                                 # Migration/ (agent configuration reader, migrate scan)
+
+skills/
+└── dbrouter-migrate/SKILL.md    # migration skill for Claude Code and Codex
 
 tests/
 ├── DbRouter.Core.Tests/         # names, format, validity
 ├── DbRouter.Providers.SqlServer.Tests/
+├── DbRouter.TestSupport/        # shared fakes and fixtures
 ├── DbRouter.Cli.Tests/          # every command against in-memory store and fake console,
 │                                # secret-leak sentinel test
 └── DbRouter.Stores.WindowsCredentialManager.Tests/

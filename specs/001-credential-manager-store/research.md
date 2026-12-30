@@ -91,6 +91,19 @@ Feature: [spec.md](./spec.md) · Plan: [plan.md](./plan.md) · Date: 2026-12-26
 - **Alternatives considered**: only mocking the Win32 API (would not prove local-machine
   persistence, comment or real case-insensitivity).
 
+## R9. Migration from existing agent configurations
+
+- **Decision**: a skill (`skills/dbrouter-migrate/SKILL.md`, plain Markdown usable by Claude Code
+  and Codex) drives the migration with two commands: `migrate scan` (no passwords) and
+  `connections add --from-config` (copies the string locally). The skill never reads the file.
+- **Formats**: Claude Code JSON (`mcpServers` at the root and under `projects.<path>.mcpServers`)
+  with `System.Text.Json`; Codex TOML (`[mcp_servers.<name>]` with an `env` table) with `Tomlyn`
+  2.11.6 (MIT). Candidates are environment values that the engine validator accepts.
+- **Rationale**: the agent is good at proposing names, tenants and environments; the passwords
+  stay out of the conversation because only the program touches them.
+- **Alternatives considered**: a fixed import command (no help with naming; maintainer preferred
+  the skill); letting the skill read the file (passwords would reach the agent).
+
 ## R8. Executable shape
 
 - **Decision**: One executable, `dbrouter`. This feature adds the `connections`, `profiles` and

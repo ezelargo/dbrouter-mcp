@@ -148,9 +148,28 @@ remains while other credentials are untouched.
 
 ---
 
-## Phase 7: Polish & Cross-Cutting Concerns
+## Phase 7: User Story 5 - Migrate from one MCP entry per database (Priority: P3)
 
-- [ ] T037 Write the secret-leak test: run every command, success and failure paths, with a sentinel connection string and assert no fragment of it appears in stdout or stderr, in `tests/DbRouter.Cli.Tests/SecretLeakTests.cs` (spec FR-015, SC-003)
+**Goal**: move existing per-database MCP entries into a profile with the skill, passwords never
+reaching the agent.
+
+**Independent Test**: sample configuration with three entries and sentinel passwords; scan and
+load; the connections exist and no sentinel appears in any output.
+
+- [ ] T043 [P] [US5] Add `Tomlyn` 2.11.6 to `Directory.Packages.props` and reference it from `src/DbRouter.Cli/DbRouter.Cli.csproj`; add sample agent configurations with generic names and sentinel passwords (Claude Code JSON with root and per-project sections, Codex TOML, one non-database entry, one malformed file) in `tests/DbRouter.TestSupport/AgentConfigs/`
+- [ ] T044 [P] [US5] Write tests for the agent configuration reader (both formats, scopes, candidates are values the validator accepts, non-database entries ignored, malformed file reported without content, same entry name in two scopes) in `tests/DbRouter.Cli.Tests/AgentConfigReaderTests.cs`
+- [ ] T045 [US5] Implement the reader in `src/DbRouter.Cli/Migration/AgentConfigReader.cs`, per research.md R9 and data-model.md Agent configuration entry.Source file, Agent configuration entry.Format, Agent configuration entry.Scope, Agent configuration entry.Entry name, Agent configuration entry.Variable, Agent configuration entry.Server, Agent configuration entry.Database, Agent configuration entry.User name and Agent configuration entry.Connection string
+- [ ] T046 [P] [US5] Write tests for `migrate scan` (table and `--json` columns, never a password or other keyword, file unchanged by hash, exit codes) in `tests/DbRouter.Cli.Tests/MigrateScanCommandTests.cs`
+- [ ] T047 [US5] Implement `migrate scan` in `src/DbRouter.Cli/Commands/MigrateScanCommand.cs` and register the `migrate` group in `src/DbRouter.Cli/Program.cs`, per contracts/cli.md and spec FR-020, FR-022
+- [ ] T048 [P] [US5] Write tests for `connections add --from-config` (string copied exactly, no prompt, works with redirected input, validation, duplicate and `--replace` rules unchanged, `--scope` needed only when ambiguous, unknown entry lists entries, entry without connection string gives 1, file unchanged) in `tests/DbRouter.Cli.Tests/ConnectionsAddFromConfigTests.cs`
+- [ ] T049 [US5] Implement `--from-config`, `--entry` and `--scope` in `src/DbRouter.Cli/Commands/ConnectionsAddCommand.cs`, per contracts/cli.md and spec FR-021
+- [ ] T050 [US5] Write the migration skill in `skills/dbrouter-migrate/SKILL.md` (English, generic examples; steps: ask for the file and profile, run `migrate scan --json`, propose profile, tenant, environment and name per entry keeping valid existing names, wait for approval, run `connections add --from-config` per entry with `--writable` only where approved, run `connections list`, print the new MCP configuration per environment with `--read-only` on production, list the old entries to delete; rule: never open or print the configuration file), per spec FR-023, and add a README section on installing it for Claude Code and Codex
+
+---
+
+## Phase 8: Polish & Cross-Cutting Concerns
+
+- [ ] T037 Write the secret-leak test: run every command (including `migrate scan` and `connections add --from-config` with sentinel passwords in a sample agent configuration), success and failure paths, with a sentinel connection string and assert no fragment of it appears in stdout or stderr, in `tests/DbRouter.Cli.Tests/SecretLeakTests.cs` (spec FR-015, SC-003)
 - [ ] T038 [P] Write a Windows-only test that lists 100 stored connections under `DBRouterTest:` in under 2 seconds and cleans up, in `tests/DbRouter.Stores.WindowsCredentialManager.Tests/ListPerformanceTests.cs` (spec SC-004)
 - [ ] T039 [P] Update `docs/DESIGN.md` (secret stores decided: Credential Manager and AWS, one per instance; entry layout; single `dbrouter` executable; .NET 10; resolved open questions) and add build and usage instructions to `README.md`
 - [ ] T040 Run `dotnet list package --vulnerable --include-transitive`; it MUST report nothing for shipped projects, or each exception is recorded in plan.md with a reason
@@ -165,9 +184,9 @@ remains while other credentials are untouched.
 
 - **Setup (Phase 1)**: no dependencies.
 - **Foundational (Phase 2)**: depends on Setup; blocks all user stories.
-- **User Stories (Phases 3–6)**: depend on Foundational; then independent of each other. Done in
-  priority order: US1 → US2 → US3 → US4.
-- **Polish (Phase 7)**: after the user stories.
+- **User Stories (Phases 3–7)**: depend on Foundational; US5 also needs US1 (`connections add`
+  and `connections list`). Done in priority order: US1 → US2 → US3 → US4 → US5.
+- **Polish (Phase 8)**: after the user stories.
 
 ### Within Phase 2
 
@@ -178,7 +197,7 @@ remains while other credentials are untouched.
 ### Within Each User Story
 
 - Tests first, then implementation, then registration in `Program.cs`.
-- Tasks that edit `Program.cs` (T029, T031, T034, T036) are never run in parallel.
+- Tasks that edit `Program.cs` (T029, T031, T034, T036, T047) are never run in parallel.
 
 ### Parallel Opportunities
 

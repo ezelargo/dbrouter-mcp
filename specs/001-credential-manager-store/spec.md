@@ -109,6 +109,37 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
 
 ---
 
+### User Story 5 - Migrate from one MCP entry per database (Priority: P3)
+
+A developer who today has one MCP entry per database in their agent configuration (each with its
+connection string in plain text) moves them into DB Router with the help of an agent skill. The
+skill reviews the existing entries without ever seeing a password, proposes a profile, tenant,
+environment and name for each, and after the developer approves, loads them into Credential
+Manager. At the end it gives the new, short MCP configuration and the list of old entries to delete.
+
+**Why this priority**: It turns a migration of about 70 entries from hours of manual work into a
+guided session, and it ends with no connection string left in plain text.
+
+**Independent Test**: With a sample agent configuration file holding three database entries with
+sentinel passwords, run the scan and the load commands; the three connections exist in the test
+profile with the right strings, and no sentinel appears in any output.
+
+**Acceptance Scenarios**:
+
+1. **Given** an agent configuration with database MCP entries, **When** the developer runs the scan
+   on it, **Then** each entry is listed with its name, scope, server, database and user name, and
+   no password or other part of the connection string.
+2. **Given** an approved mapping, **When** a connection is added from an existing entry, **Then**
+   its connection string is copied straight into Credential Manager, without a prompt and without
+   passing through the command line or the agent.
+3. **Given** any scan or load, **When** it finishes, **Then** the agent configuration file is
+   unchanged.
+4. **Given** the skill, **When** it runs, **Then** it never opens the agent configuration file
+   itself, asks for approval before loading anything, and ends with the new configuration and the
+   list of old entries to delete.
+
+---
+
 ### Edge Cases
 
 - A name (profile or connection) contains characters other than letters, digits, `_` and `-`, or
@@ -143,7 +174,7 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
   letters, digits, `_` and `-`, and MUST be unique within their scope ignoring case.
 - **FR-006**: `connections add <name>` MUST ask for the connection string at a prompt that does not
   echo it, and MUST NOT accept the connection string as a command argument, option or environment
-  variable.
+  variable. The only other source is an existing agent configuration entry (FR-021).
 - **FR-007**: When adding a connection, the developer MUST be able to set the profile, engine
   (default `sqlserver`), tenant (optional), environment and whether the connection is writable. A connection is
   read-only unless it is explicitly marked writable.
@@ -180,6 +211,19 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
 - **FR-019**: Profiles MUST be matched ignoring case. When a connection is added to an existing
   profile using different casing, the profile's existing casing MUST be used, so the same profile
   never appears twice with different casing.
+- **FR-020**: `migrate scan` MUST read an agent configuration file (Claude Code JSON or Codex TOML),
+  list every MCP entry that holds a connection string the engine accepts, with entry name, scope,
+  variable, server, database and user name, and MUST NOT show the password or any other part of the
+  connection string. It MUST offer a machine-readable output for the skill.
+- **FR-021**: `connections add` MUST accept, instead of the prompt, an existing agent configuration
+  entry as the source of the connection string; it copies the string directly and applies every
+  other rule of adding a connection (validation, duplicates, replace, read-only by default).
+- **FR-022**: No command MUST modify an agent configuration file.
+- **FR-023**: The project MUST provide an agent skill, usable from Claude Code and Codex, that guides
+  the migration: scan, propose profile, tenant, environment and name per entry (keeping existing
+  names when they are valid), wait for the developer's approval, load the approved connections,
+  show the new MCP configuration (with the read-only switch on production instances) and list the
+  old entries to delete. The skill MUST NOT open the agent configuration file itself.
 
 ### Key Entities
 
@@ -191,6 +235,8 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
   not a separate entry.
 - **Connection definition**: Name, tenant, engine, environment, read-only flag and connection string,
   stored as one entry inside a profile. Everything except the connection string is non-secret.
+- **Agent configuration entry**: An MCP entry in the developer's existing agent configuration that
+  holds a connection string; read only, never changed.
 - **Store namespace**: The `DBRouter:` target name prefix that marks every entry this tool owns.
 
 ## Success Criteria *(mandatory)*
@@ -239,3 +285,13 @@ under the `DBRouter:` namespace remains while unrelated credentials are untouche
   `companyA`) and one MCP instance serves all of it. Each connection has an optional tenant (the
   client) besides its environment; names stay unique per profile (for example `clientA_dev`).
   Listing can be filtered by tenant (FR-003, FR-007, FR-009).
+
+### Session 2026-12-30 (migration)
+
+- Q: Import command or guided migration? → A: An agent skill that proposes names and mapping,
+  backed by a scan without passwords and a copy straight from the old entry, so passwords never
+  reach the agent (FR-020 to FR-023).
+- Q: How is an MCP instance linked to Credential Manager entries? → A: By profile (and optional
+  environment); an explicit list of connections in the agent configuration was considered and
+  rejected because it duplicates information and can leave unused entries behind.
+- Q: May the scan show user names? → A: Yes, only the scan, to help the mapping; never passwords.

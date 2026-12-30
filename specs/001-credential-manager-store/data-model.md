@@ -72,6 +72,19 @@ name. Entries whose target name does not have a
 valid profile part are shown under a `(malformed)` group in `profiles list` and are removed by
 `purge`.
 
+## Agent configuration entry (read only)
+
+| Field | Secret | Rules |
+|-------|--------|-------|
+| Source file | no | path given to the command; never modified |
+| Format | no | `claude-json` or `codex-toml`, from the extension |
+| Scope | no | `user`, or the project path of a `projects.<path>` section |
+| Entry name | no | the MCP entry's key, as written |
+| Variable | no | the environment variable holding the connection string |
+| Server, Database | no | read with the engine validator |
+| User name | no | shown only by `migrate scan` |
+| Connection string | **yes** | only copied by `connections add --from-config`; never shown |
+
 ## Lifecycle
 
 ```text
