@@ -17,7 +17,7 @@ What works well with one MCP per database, and must be kept: **the name tells th
 5. **Read-only where it matters.** Each connection is read-only unless marked writable, and a whole instance can be forced read-only (for example the one serving production). The server enforces it in two layers: a statement allowlist checked before running, and a transaction that is always rolled back.
 6. **Engine-agnostic core.** SQL Server is the first engine. Engine-specific code lives behind a provider interface so MySQL can be added later without touching the core.
 
-## Planned tools
+## Tools
 
 - `list_connections(tenant?)` — names and non-secret metadata (tenant, engine, environment, read-only flag, availability). Never returns credentials.
 - `execute_sql(connection, sql)` — runs a query on the named connection.
@@ -37,6 +37,14 @@ Every feature must work the same from Claude Code and Codex.
 - **Windows store**: one Credential Manager entry per connection, target `DBRouter:<profile>:<connection>`, managed with the `dbrouter connections` / `profiles` / `purge` commands, so nothing is left behind.
 - **AWS store**: one secret per profile and environment (`dbrouter/<profile>/<environment>`), managed by infrastructure and only read by the tool; refreshed every 5 minutes (configurable) and after a database login failure. An expired AWS session gives a clear error with the `aws sso login` command.
 - Limits are configurable: rows per result (500), timeout (30 s), cell length, binary preview and concurrent calls (8).
+
+## Execution model
+
+- One process, no subprocesses. A call only waits on the network while its query runs, so many run at once. Measured with 24 databases at once: 503 to 513 ms each, against 507 ms for one alone.
+- Each connection has its own small pool, opened on first use.
+- Each connection identifies itself to SQL Server as `DB Router - <profile>/<connection>`, and each call leaves one line on standard error, so a problem can be traced to its connection.
+- The read-only check runs on its own thread with a large stack: the T-SQL parser is recursive, and a deeply nested request would otherwise end the process for every connection.
+- At the row limit the query is cancelled, except when it changes data on a writable connection: cancelling would undo the change, so the remaining rows are read and dropped.
 
 ## Provider interface (engine-specific parts)
 

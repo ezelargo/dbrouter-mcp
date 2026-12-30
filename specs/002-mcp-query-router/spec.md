@@ -225,7 +225,8 @@ connections and refuses the other's names.
   four tools, without help from the developer.
 - **SC-006**: 24 queries sent at the same time to 24 different connections all complete, and the
   time each one takes is within 10% plus 50 milliseconds of the same query run alone (measured
-  with a load test against a test database server).
+  with a load test against a test database server, with `--max-concurrency` at 24 or more; with the
+  default of 8, calls beyond the eighth wait for their turn, as FR-022 says).
 
 ## Assumptions
 

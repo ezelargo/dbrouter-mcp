@@ -2,7 +2,7 @@
 
 An [MCP](https://modelcontextprotocol.io) server that gives an AI agent access to **many databases from a single process**, routing each query to the right connection by name.
 
-> **Status:** early development. The command line and the MCP server work with connections stored in Windows; `list_schemas`, `list_tables` and AWS Secrets Manager are not built yet.
+> **Status:** early development. The command line and the MCP server work with connections stored in Windows. AWS Secrets Manager is not built yet.
 
 ## Why
 
@@ -40,7 +40,43 @@ Connections are grouped in **profiles** (for example one per company) and stored
 - Everything is stored under `DBRouter:` and `purge` removes all of it. Commands that delete ask first.
 - For production, also use a database login that can only read.
 
-Run the tests with `dotnet test`.
+### Connect your agent
+
+Each instance serves one profile, optionally only one environment of it. A setup that keeps production apart is one instance per environment, with production forced read-only. Use the full path of the executable.
+
+Claude Code (`-s user` makes it available in every project):
+
+```powershell
+claude mcp add companyA-dev -s user -- C:\path\to\dbrouter.exe serve --store windows --profile companyA --env dev
+claude mcp add companyA-prod -s user -- C:\path\to\dbrouter.exe serve --store windows --profile companyA --env prod --read-only
+```
+
+Codex, in `~/.codex/config.toml`, or in `.codex/config.toml` inside a project you trust:
+
+```toml
+[mcp_servers.companyA-prod]
+command = 'C:\path\to\dbrouter.exe'
+args = ["serve", "--store", "windows", "--profile", "companyA", "--env", "prod", "--read-only"]
+```
+
+Codex asks for permission before each query unless the instance is `--read-only`. It also gives up on a tool after 60 seconds: with a longer `--timeout`, raise `tool_timeout_sec` too.
+
+The agent then has four tools: `list_connections`, `execute_sql`, `list_schemas` and `list_tables`. Connections you add or remove are seen without a restart.
+
+| Option of `serve` | Default | |
+|---|---|---|
+| `--env` | all | Serve only this environment |
+| `--read-only` | off | Make every connection read-only, whatever its own setting |
+| `--max-rows` | 500 | Rows per result set |
+| `--timeout` | 30 | Seconds per call, waiting for a turn included |
+| `--max-cell-chars` | 1000 | Characters per value |
+| `--max-binary-bytes` | 32 | Bytes shown per binary value |
+| `--max-concurrency` | 8 | Calls running at once; the rest wait |
+| `--log-sql` | off | Write the SQL text to the log (standard error) |
+
+On a read-only connection the server refuses anything it is not certain only reads, and runs the rest in a transaction it always rolls back. It does not replace a database login that can only read: functions written by your team can reach things a rollback does not undo.
+
+Run the tests with `dotnet test`. The ones that need a database start a SQL Server in Docker, and are skipped without it.
 
 ## Planned scope
 

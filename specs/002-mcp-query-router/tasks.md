@@ -109,7 +109,7 @@ is unchanged.
 
 - [x] T031 [P] Write the secret-leak test: every tool, success and error paths (including login failure and unreachable server), with a sentinel password, asserting no fragment appears in tool results or stderr, in `tests/DbRouter.Cli.Tests/SecretLeakToolTests.cs` (spec FR-015, SC-004)
 - [x] T032 [P] Write the load test: 24 databases in the Docker SQL Server, the same query alone and then 24 at once through the tool layer, each within 10% plus 50 ms of its solo time, in `tests/DbRouter.Providers.SqlServer.Tests/LoadTests.cs` (spec SC-006)
-- [ ] T033 [P] Update `docs/DESIGN.md` (execution model, read-only layers and read-only instances, tracing, limits, environment filter) and `README.md` (registering instances per profile and per environment in Claude Code and Codex; check whether Codex supports project-level MCP configuration and document the result)
+- [x] T033 [P] Update `docs/DESIGN.md` (execution model, read-only layers and read-only instances, tracing, limits, environment filter) and `README.md` (registering instances per profile and per environment in Claude Code and Codex; check whether Codex supports project-level MCP configuration and document the result)
 - [ ] T034 Run `dotnet list package --vulnerable --include-transitive`; nothing for shipped projects, test-only findings recorded in plan.md with a reason
 - [ ] T035 Run the quickstart.md scenarios with the maintainer and record the result in `specs/002-mcp-query-router/quickstart.md`
 
