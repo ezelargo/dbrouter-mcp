@@ -77,13 +77,14 @@ public sealed class ToolCallPipeline(QueryOptions options, TextWriter log, TimeP
             outcome = "Cancelled";
             throw;
         }
-        catch (OperationCanceledException) when (timeout.IsCancellationRequested)
+        catch (OperationCanceledException error) when (timeout.IsCancellationRequested)
         {
             outcome = nameof(QueryErrorKind.Timeout);
             return Result(
                 string.Create(
                     CultureInfo.InvariantCulture,
-                    $"The request did not finish in {options.TimeoutSeconds} seconds and was cancelled."),
+                    $"The request did not finish in {options.TimeoutSeconds} seconds and was cancelled.")
+                    + (error is QueryStoppedException ? " " + QueryStoppedException.Hint : ""),
                 isError: true);
         }
         catch (Exception error)

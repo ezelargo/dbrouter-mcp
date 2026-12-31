@@ -151,6 +151,13 @@ Task: "Write SQL Server error mapping tests in tests/DbRouter.Providers.SqlServe
 3. US2 immediately after: the server is not used on read-only connections before it.
 4. US3, US4, Polish. The maintainer validates with the quickstart at the end.
 
+## After the first use with real databases
+
+- [x] T036 When the time limit stops a query that was already running, say that the connection works
+  and ask for a lighter query, in `src/DbRouter.Cli/Mcp/ToolCallPipeline.cs` and
+  `src/DbRouter.Providers.SqlServer/`; not when it was still connecting or waiting for a turn
+  (requested by the maintainer on 2026-12-31: an agent took a heavy query for a broken connection)
+
 ## Notes
 
 - Tests use generic names (`companyA`, `clientA_dev`) and the Docker test server only; never a

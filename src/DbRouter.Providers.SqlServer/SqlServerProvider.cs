@@ -98,7 +98,9 @@ public sealed class SqlServerProvider : IDatabaseProvider
         catch (Exception) when (cancellationToken.IsCancellationRequested)
         {
             // The driver reports a cancellation in several ways.
-            throw new OperationCanceledException(cancellationToken);
+            throw connecting
+                ? new OperationCanceledException(cancellationToken)
+                : new QueryStoppedException(cancellationToken);
         }
         catch (SqlException error)
         {

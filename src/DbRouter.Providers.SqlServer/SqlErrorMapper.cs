@@ -61,7 +61,7 @@ internal static class SqlErrorMapper
 
         if (number == DriverTimeout)
         {
-            return Timeout(connection);
+            return Timeout(connection, connecting);
         }
 
         if (severity >= FatalSeverity || NetworkErrors.Contains(number))
@@ -76,8 +76,10 @@ internal static class SqlErrorMapper
             Text($"SQL error {number} on connection '{connection.Name}': {Scrub(message, connection.ConnectionString)}"));
     }
 
-    public static QueryException Timeout(RoutedConnection connection) =>
-        new(QueryErrorKind.Timeout, $"The request on connection '{connection.Name}' timed out and was cancelled.");
+    private static QueryException Timeout(RoutedConnection connection, bool connecting) => new(
+        QueryErrorKind.Timeout,
+        $"The request on connection '{connection.Name}' timed out and was cancelled."
+            + (connecting ? "" : " " + QueryStoppedException.Hint));
 
     /// <summary>Removes the user name and the password, in case the server repeated them.</summary>
     internal static string Scrub(string message, string connectionString)

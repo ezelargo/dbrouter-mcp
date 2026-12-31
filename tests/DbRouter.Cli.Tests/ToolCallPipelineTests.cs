@@ -66,6 +66,28 @@ public class ToolCallPipelineTests
     }
 
     [Fact]
+    public async Task A_query_stopped_by_the_limit_says_that_the_connection_works()
+    {
+        using var pipeline = Pipeline(new QueryOptions { TimeoutSeconds = 1 });
+        var result = await pipeline.RunAsync("execute_sql", "a", "SELECT 1", async token =>
+        {
+            try
+            {
+                await Task.Delay(Timeout.Infinite, token);
+            }
+            catch (OperationCanceledException)
+            {
+                throw new QueryStoppedException(token);
+            }
+
+            return new ToolOutput("never", 0);
+        }, Token);
+        Assert.True(result.IsError);
+        Assert.Equal(
+            "The request did not finish in 1 seconds and was cancelled. " + QueryStoppedException.Hint, Text(result));
+    }
+
+    [Fact]
     public async Task Waiting_for_the_developer_takes_no_turn_and_has_no_timeout()
     {
         using var pipeline = Pipeline(new QueryOptions { MaxConcurrency = 1, TimeoutSeconds = 1 });

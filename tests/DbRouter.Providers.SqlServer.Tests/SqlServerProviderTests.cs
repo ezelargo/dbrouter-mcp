@@ -98,7 +98,7 @@ public class SqlServerProviderTests(SqlServerFixture server) : IAsyncLifetime
         using var source = CancellationTokenSource.CreateLinkedTokenSource(Token);
         source.CancelAfter(TimeSpan.FromMilliseconds(500));
         var watch = Stopwatch.StartNew();
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => _provider.ExecuteAsync(
+        await Assert.ThrowsAsync<QueryStoppedException>(() => _provider.ExecuteAsync(
             _database.Connection(readOnly: false), "WAITFOR DELAY '00:00:20'", new QueryOptions(), source.Token));
         Assert.InRange(watch.Elapsed, TimeSpan.Zero, TimeSpan.FromSeconds(10));
     }

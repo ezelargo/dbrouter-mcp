@@ -175,6 +175,7 @@ connections and refuses the other's names.
 - **FR-015**: No tool result, error or log line MUST contain a connection string, password or
   driver message text that could include them. Errors MUST state the kind of problem
   (unreachable, login failed, timeout, refused as read-only, invalid SQL) and the connection name.
+  A timeout while the query was running says that the connection works and asks for a lighter query.
 - **FR-016**: Connections added, replaced or removed with the CLI while the server runs MUST be seen
   on the next tool call, without restarting the agent session.
 - **FR-017**: All logging MUST go to standard error; standard output MUST carry only the MCP
