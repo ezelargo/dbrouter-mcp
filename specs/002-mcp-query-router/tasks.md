@@ -162,6 +162,10 @@ Task: "Write SQL Server error mapping tests in tests/DbRouter.Providers.SqlServe
   Code and Codex that shows the connection of each call, with tests, contract and README (FR-025,
   requested by the maintainer on 2026-12-31: the terminal shows only the name of the MCP server)
 
+- [x] T038 Replace the hook of T037 with a progress message sent by the server in
+  `src/DbRouter.Cli/Mcp/CallNotice.cs`, with `--show-sql` and `--show-sql-chars`, and remove
+  `dbrouter announce` (requested by the maintainer on 2026-12-31: everything in one configuration)
+
 ## Notes
 
 - Tests use generic names (`companyA`, `clientA_dev`) and the Docker test server only; never a

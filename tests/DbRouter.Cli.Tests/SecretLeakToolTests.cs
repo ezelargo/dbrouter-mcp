@@ -38,15 +38,16 @@ public class SecretLeakToolTests
             new ConnectionCatalog(store, [new SqlServerConnectionStringValidator()], Name.Create("companyA"), null, false),
             new ProviderRegistry([new SqlServerProvider()]),
             pipeline,
-            options);
+            options,
+            new CallNotice { Sql = ShowSql.Full });
         var token = TestContext.Current.CancellationToken;
 
         var results = await Task.WhenAll(
             tools.ListConnections(null, token),
             tools.ListConnections(connection, token),
-            tools.ExecuteSql(connection, "SELECT 1", token),
-            tools.ListSchemas(connection, token),
-            tools.ListTables(connection, null, token));
+            tools.ExecuteSql(connection, "SELECT 1", cancellationToken: token),
+            tools.ListSchemas(connection, cancellationToken: token),
+            tools.ListTables(connection, null, cancellationToken: token));
 
         Assert.All(results.Skip(2), r => Assert.True(r.IsError));
         var text = string.Join('\n', results.SelectMany(r => r.Content).Cast<TextContentBlock>().Select(c => c.Text)) + log;

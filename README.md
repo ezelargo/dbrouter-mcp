@@ -65,22 +65,7 @@ The agent then has four tools: `list_connections`, `execute_sql`, `list_schemas`
 
 #### See the connection of each call
 
-The terminal shows only the name of the MCP server. To also see the connection, as in `▶ clientA_dev`, add this hook. It assumes that your servers are named `dbrouter-...`. In `~/.claude/settings.json` for Claude Code, or `~/.codex/hooks.json` for Codex:
-
-```json
-{
-  "hooks": {
-    "PreToolUse": [
-      {
-        "matcher": "mcp__dbrouter-.*__.*",
-        "hooks": [{ "type": "command", "command": "C:/path/to/dbrouter.exe announce", "timeout": 10 }]
-      }
-    ]
-  }
-}
-```
-
-If the file already has hooks, add only the new element to its `PreToolUse` list. Codex asks you to approve the hook first, with `/hooks`.
+While a call runs, Claude Code shows its connection below the name of the MCP server, as in `▶ clientA_dev`. Add `--show-sql short` to the arguments of `serve` to also see the beginning of the query, or `--show-sql full` to see all of it. The text goes away when the call ends.
 
 #### Manage connections by asking the agent
 
@@ -102,6 +87,8 @@ Add `--manage` to one instance, for example the development one, and the agent a
 | `--max-binary-bytes` | 32 | Bytes shown per binary value |
 | `--max-concurrency` | 24 | Calls running at once; the rest wait |
 | `--log-sql` | off | Write the SQL text to the log (standard error) |
+| `--show-sql` | none | Query shown in the terminal while it runs: `none`, `short` or `full` |
+| `--show-sql-chars` | 80 | Characters shown with `--show-sql short` |
 
 On a read-only connection the server refuses anything it is not certain only reads, and runs the rest in a transaction it always rolls back. It does not replace a database login that can only read: functions written by your team can reach things a rollback does not undo.
 

@@ -26,5 +26,8 @@ public sealed record ServerSettings
     /// <summary>Seconds a confirmation window waits for the developer.</summary>
     public int ConfirmTimeoutSeconds { get; init; } = ConfirmTimeoutLimit.Default;
 
+    /// <summary>What the terminal shows while a call runs.</summary>
+    public CallNotice Notice { get; init; } = new();
+
     public QueryOptions Query { get; init; } = new();
 }

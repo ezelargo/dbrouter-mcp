@@ -26,13 +26,14 @@ public class ServeOptionsTests
     {
         Assert.Equal(
             ExitCodes.Success,
-            await _cli.RunAsync(Serve + " --env prod --read-only --max-rows 1 --timeout 2 --max-cell-chars 30 --max-binary-bytes 0 --max-concurrency 5 --log-sql"));
+            await _cli.RunAsync(Serve + " --env prod --read-only --max-rows 1 --timeout 2 --max-cell-chars 30 --max-binary-bytes 0 --max-concurrency 5 --log-sql --show-sql short --show-sql-chars 40"));
         Assert.Equal(
             new ServerSettings
             {
                 Profile = Name.Create("companyA"),
                 Environment = Name.Create("prod"),
                 ReadOnly = true,
+                Notice = new CallNotice { Sql = ShowSql.Short, Chars = 40 },
                 Query = new QueryOptions
                 {
                     MaxRows = 1, TimeoutSeconds = 2, MaxCellChars = 30, MaxBinaryBytes = 0, MaxConcurrency = 5, LogSql = true,
@@ -72,6 +73,8 @@ public class ServeOptionsTests
     [InlineData("serve --store other --profile companyA", "Not a known store. Use windows or aws.")]
     [InlineData("serve --store windows --profile a:b", "Not a valid value for --profile.")]
     [InlineData(Serve + " --env a:b", "Not a valid value for --env.")]
+    [InlineData(Serve + " --show-sql all", "--show-sql must be none, short or full.")]
+    [InlineData(Serve + " --show-sql-chars 9", "--show-sql-chars must be a whole number from 10 to 5000.")]
     [InlineData(Serve + " --max-rows 0", "--max-rows must be a whole number from 1 to 100000.")]
     [InlineData(Serve + " --max-rows 100001", "--max-rows must be")]
     [InlineData(Serve + " --timeout 0", "--timeout must be a whole number from 1 to 3600.")]

@@ -78,6 +78,7 @@ public sealed class ServeProcessTests : IAsyncLifetime
         Assert.Equal("dbrouter", client.ServerInfo?.Name);
 
         var tools = await client.ListToolsAsync(cancellationToken: Token);
+        Assert.All(tools, t => Assert.DoesNotContain("progress", t.ProtocolTool.InputSchema.GetRawText(), StringComparison.OrdinalIgnoreCase));
         Assert.Equal(["execute_sql", "list_connections", "list_schemas", "list_tables"], tools.Select(t => t.Name).Order());
 
         Assert.Contains("a_dev", await CallAsync(client, "list_connections"), StringComparison.Ordinal);

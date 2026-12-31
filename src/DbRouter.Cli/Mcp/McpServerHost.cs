@@ -37,6 +37,7 @@ public static class McpServerHost
         builder.Logging.AddConsole(console => console.LogToStandardErrorThreshold = LogLevel.Trace);
 
         builder.Services.AddSingleton(settings.Query);
+        builder.Services.AddSingleton(settings.Notice);
         builder.Services.AddSingleton(new ProviderRegistry(services.Providers));
         builder.Services.AddSingleton(new ConnectionCatalog(
             services.SourceFor(settings.Aws), services.Validators, settings.Profile, settings.Environment, settings.ReadOnly));

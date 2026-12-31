@@ -8,6 +8,7 @@ Feature: [../spec.md](../spec.md) · Data model: [../data-model.md](../data-mode
 dbrouter serve --store windows --profile <profile> [--max-rows 500] [--timeout 30]
                [--max-cell-chars 1000] [--max-binary-bytes 32]
                [--env <environment>] [--read-only] [--max-concurrency 24] [--log-sql]
+               [--show-sql none] [--show-sql-chars 80]
 ```
 
 - Speaks MCP over stdin/stdout; logs only to stderr.
@@ -86,6 +87,10 @@ args = ["serve", "--store", "windows", "--profile", "companyA"]
 
 ## Showing the connection of each call
 
-`dbrouter announce` is a `PreToolUse` hook for both agents. It reads the call from standard input and
-answers `{"systemMessage":"▶ clientA_dev"}`. It answers nothing when the call has no valid connection
-name, reads no store, never shows the SQL, and always ends with exit code 0, so it cannot stop a call.
+`execute_sql`, `list_schemas` and `list_tables` send one progress message when they start, if the agent
+asked for progress: `▶ clientA_dev`. Agents show it while the call runs. It is not sent for something
+that is not a valid connection name. Control characters are removed.
+
+- `--show-sql none|short|full` (default `none`): with `short`, `▶ clientA_dev · SELECT ...` in one line;
+  with `full`, the query below the connection, up to 5,000 characters.
+- `--show-sql-chars` (default 80, from 10 to 5,000): characters shown with `short`.

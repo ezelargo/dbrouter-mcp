@@ -39,12 +39,13 @@ public class LoadTests(SqlServerFixture server, ITestOutputHelper output)
             new ConnectionCatalog(store, [new SqlServerConnectionStringValidator()], Name.Create("companyA"), null, false),
             new ProviderRegistry([new SqlServerProvider()]),
             pipeline,
-            options);
+            options,
+            new CallNotice());
 
         async Task<double> MeasureAsync(int i)
         {
             var started = Stopwatch.GetTimestamp();
-            var result = await tools.ExecuteSql($"c{i}", Sql, token);
+            var result = await tools.ExecuteSql($"c{i}", Sql, cancellationToken: token);
             var elapsed = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
             Assert.False(result.IsError);
             return elapsed;

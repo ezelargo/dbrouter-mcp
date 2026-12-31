@@ -3,6 +3,7 @@ using DbRouter.Cli.Output;
 using DbRouter.Core.Providers;
 using DbRouter.Core.Queries;
 using DbRouter.Core.Routing;
+using ModelContextProtocol;
 using ModelContextProtocol.Protocol;
 using ModelContextProtocol.Server;
 
@@ -11,7 +12,7 @@ namespace DbRouter.Cli.Mcp;
 /// <summary>The tools the agent sees. Their number does not depend on the connections.</summary>
 [McpServerToolType]
 public sealed class DbRouterTools(
-    ConnectionCatalog catalog, ProviderRegistry providers, ToolCallPipeline pipeline, QueryOptions options)
+    ConnectionCatalog catalog, ProviderRegistry providers, ToolCallPipeline pipeline, QueryOptions options, CallNotice notice)
 {
     private const string None = "-";
 
@@ -34,15 +35,23 @@ public sealed class DbRouterTools(
     public Task<CallToolResult> ExecuteSql(
         [Description("Connection name, as shown by list_connections.")] string connection,
         [Description("The T-SQL to run, with no explanations or markdown.")] string sql,
-        CancellationToken cancellationToken = default) =>
-        pipeline.RunAsync("execute_sql", connection, sql, token => ExecuteAsync(connection, sql, token), cancellationToken);
+        IProgress<ProgressNotificationValue>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        notice.Announce(progress, connection, sql);
+        return pipeline.RunAsync("execute_sql", connection, sql, token => ExecuteAsync(connection, sql, token), cancellationToken);
+    }
 
     [McpServerTool(Name = "list_schemas", ReadOnly = true, OpenWorld = false)]
     [Description("List the schemas of one connection's database, with their owner.")]
     public Task<CallToolResult> ListSchemas(
         [Description("Connection name, as shown by list_connections.")] string connection,
-        CancellationToken cancellationToken = default) =>
-        pipeline.RunAsync("list_schemas", connection, null, token => SchemasAsync(connection, token), cancellationToken);
+        IProgress<ProgressNotificationValue>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        notice.Announce(progress, connection);
+        return pipeline.RunAsync("list_schemas", connection, null, token => SchemasAsync(connection, token), cancellationToken);
+    }
 
     [McpServerTool(Name = "list_tables", ReadOnly = true, OpenWorld = false)]
     [Description(
@@ -51,8 +60,12 @@ public sealed class DbRouterTools(
     public Task<CallToolResult> ListTables(
         [Description("Connection name, as shown by list_connections.")] string connection,
         [Description("Show only the tables of this schema.")] string? schema = null,
-        CancellationToken cancellationToken = default) =>
-        pipeline.RunAsync("list_tables", connection, null, token => TablesAsync(connection, schema, token), cancellationToken);
+        IProgress<ProgressNotificationValue>? progress = null,
+        CancellationToken cancellationToken = default)
+    {
+        notice.Announce(progress, connection);
+        return pipeline.RunAsync("list_tables", connection, null, token => TablesAsync(connection, schema, token), cancellationToken);
+    }
 
     private async Task<ToolOutput> SchemasAsync(string connection, CancellationToken cancellationToken) =>
         Output(await OnConnectionAsync(

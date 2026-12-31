@@ -15,7 +15,12 @@ internal sealed class ToolHarness
 {
     private readonly StringWriter _log = new() { NewLine = "\n" };
 
-    public ToolHarness(IDatabaseProvider provider, string? environment = null, bool readOnly = false, IConnectionSource? source = null)
+    public ToolHarness(
+        IDatabaseProvider provider,
+        string? environment = null,
+        bool readOnly = false,
+        IConnectionSource? source = null,
+        CallNotice? notice = null)
     {
         var options = new QueryOptions();
         Tools = new DbRouterTools(
@@ -27,7 +32,8 @@ internal sealed class ToolHarness
                 readOnly),
             new ProviderRegistry([provider]),
             new ToolCallPipeline(options, _log, TimeProvider.System),
-            options);
+            options,
+            notice ?? new CallNotice());
     }
 
     public InMemoryConnectionStore Store { get; } = new();
@@ -45,13 +51,13 @@ internal sealed class ToolHarness
         TextAsync(Tools.ListConnections(tenant, TestContext.Current.CancellationToken), fails);
 
     public Task<string> ExecuteAsync(string connection, string sql, bool fails = false) =>
-        TextAsync(Tools.ExecuteSql(connection, sql, TestContext.Current.CancellationToken), fails);
+        TextAsync(Tools.ExecuteSql(connection, sql, cancellationToken: TestContext.Current.CancellationToken), fails);
 
     public Task<string> SchemasAsync(string connection, bool fails = false) =>
-        TextAsync(Tools.ListSchemas(connection, TestContext.Current.CancellationToken), fails);
+        TextAsync(Tools.ListSchemas(connection, cancellationToken: TestContext.Current.CancellationToken), fails);
 
     public Task<string> TablesAsync(string connection, string? schema = null, bool fails = false) =>
-        TextAsync(Tools.ListTables(connection, schema, TestContext.Current.CancellationToken), fails);
+        TextAsync(Tools.ListTables(connection, schema, cancellationToken: TestContext.Current.CancellationToken), fails);
 
     private async Task<string> TextAsync(Task<CallToolResult> call, bool fails)
     {
