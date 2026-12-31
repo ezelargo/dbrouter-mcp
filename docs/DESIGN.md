@@ -37,6 +37,7 @@ Every feature must work the same from Claude Code and Codex.
 - The agent's MCP configuration holds only non-secret settings: store, profile, filters, limits.
 - **Windows store**: one Credential Manager entry per connection, target `DBRouter:<profile>:<connection>`, managed with the `dbrouter connections` / `profiles` / `purge` commands, so nothing is left behind.
 - **AWS store**: one secret per profile and environment (`dbrouter/<profile>/<environment>`), managed by infrastructure and only read by the tool; refreshed every 5 minutes (configurable) and after a failure to log in to a database, which is retried once if the connection string changed. A connection name used in two environments is refused unless `--env` picks one. An expired AWS session gives a clear error with the `aws sso login` command.
+- **Public repository**: a development tool, `tools/DbRouter.Guard`, refuses commits and pushes with sensitive data, with a private list of names kept on each computer (feature 005). It is not part of `dbrouter.exe`.
 - Limits are configurable: rows per result (500), timeout (30 s), cell length, binary preview and concurrent calls (24).
 
 ## Execution model

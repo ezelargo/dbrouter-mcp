@@ -28,7 +28,8 @@ Exit code 0: nothing found. Any other: refused, or it could not check.
 | file | Files that are not text or are over 5 MB | UTF-8 and UTF-16 text |
 | identity | An author, committer or tagger address that is not approved | `users.noreply.github.com` |
 
-Applies to new lines, file names, messages, identities, branch and tag names.
+Applies to new lines, file names, messages, identities, branch and tag names. The history up to the commit
+that brought the approvals is the baseline, written in the program.
 
 ## approved.txt
 
@@ -39,7 +40,6 @@ counts from the next commit on. The private words also apply to this file.
 value <exact value>
 file <git object id>
 identity <address>
-baseline <commit>
 ```
 
 ## Private list

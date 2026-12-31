@@ -143,6 +143,8 @@ claude mcp add companyA-prod -s user -- C:\path\to\dbrouter.exe serve --store aw
 - Permissions needed: `secretsmanager:GetSecretValue` on the secret; also `secretsmanager:ListSecrets` to serve a profile without `--env`; and `kms:Decrypt` if the secret uses your own KMS key.
 - `--secret-prefix` changes the `dbrouter/` part of the names.
 
+Before your first commit, activate the check that keeps sensitive data out of this public repository: see [SECURITY.md](SECURITY.md).
+
 Run the tests with `dotnet test`. The ones that need a database or AWS start a SQL Server and an AWS emulator in Docker, and are skipped without it.
 
 ## Planned scope
