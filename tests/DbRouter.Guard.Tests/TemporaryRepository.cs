@@ -30,6 +30,9 @@ internal sealed class TemporaryRepository : IDisposable
 
     public Git Git => new(Folder);
 
+    /// <summary>More variables for the programs that run here.</summary>
+    public Dictionary<string, string> Variables { get; } = [];
+
     public void WriteWords(string text) => File.WriteAllText(WordsFile, text);
 
     public void Write(string path, string text) => Write(path, Encoding.UTF8.GetBytes(text));
@@ -92,6 +95,11 @@ internal sealed class TemporaryRepository : IDisposable
             Environment = { ["DBROUTER_PRIVATE_WORDS"] = WordsFile, ["CLAUDE_CONFIG_DIR"] = _root },
         };
         arguments.ToList().ForEach(start.ArgumentList.Add);
+        foreach (var (name, value) in Variables)
+        {
+            start.Environment[name] = value;
+        }
+
         using var process = Process.Start(start)!;
         var error = process.StandardError.ReadToEndAsync();
         var output = process.StandardOutput.ReadToEnd();

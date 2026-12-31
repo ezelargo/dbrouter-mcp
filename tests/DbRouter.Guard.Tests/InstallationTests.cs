@@ -109,6 +109,25 @@ public sealed class InstallationTests : IDisposable
     }
 
     [Fact]
+    public void Uses_the_folders_of_the_variables_when_another_user_runs_it()
+    {
+        var home = Directory.CreateDirectory(Path.Combine(_repository.Folder, "..", "home")).FullName;
+        var words = Path.Combine(home, "local", "dbrouter", "private-words.txt");
+        Directory.CreateDirectory(Path.GetDirectoryName(words)!);
+        File.Copy(_repository.WordsFile, words);
+        _repository.Variables["DBROUTER_PRIVATE_WORDS"] = "";
+        _repository.Variables["CLAUDE_CONFIG_DIR"] = "";
+        _repository.Variables["LOCALAPPDATA"] = Path.Combine(home, "local");
+        _repository.Variables["USERPROFILE"] = home;
+        Activate();
+
+        File.WriteAllText(
+            Path.Combine(home, ".claude.json"),
+            "{\"mcpServers\":{\"a\":{\"command\":\"dbrouter\",\"args\":[\"serve\",\"--store\",\"aws\",\"--profile\",\"companyA\"]}}}");
+        IsNotActive("out of date");
+    }
+
+    [Fact]
     public void Works_in_a_worktree()
     {
         Activate();

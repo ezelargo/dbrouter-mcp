@@ -42,7 +42,7 @@ internal sealed class PrivateWords
         Environment.GetEnvironmentVariable("DBROUTER_PRIVATE_WORDS") is { Length: > 0 } path
             ? path
             : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify),
+                ListSource.FolderOf("LOCALAPPDATA", Environment.SpecialFolder.LocalApplicationData),
                 "dbrouter", "private-words.txt");
 
     public bool IsMatch(string text) => _rule?.IsMatch(text) ?? false;
@@ -173,9 +173,18 @@ internal sealed record ListSource(string Program, IReadOnlyList<string> Options)
     {
         var folder = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR") is { Length: > 0 } configured
             ? configured
-            : Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+            : FolderOf("USERPROFILE", Environment.SpecialFolder.UserProfile);
         return FromClaude(Path.Combine(folder, ".claude.json"));
     }
+
+    /// <summary>
+    /// The variable goes first: the sandbox of Codex runs as another Windows user, whose own folders have
+    /// nothing, and keeps the variables of the real one.
+    /// </summary>
+    internal static string FolderOf(string variable, Environment.SpecialFolder folder) =>
+        Environment.GetEnvironmentVariable(variable) is { Length: > 0 } path
+            ? path
+            : Environment.GetFolderPath(folder, Environment.SpecialFolderOption.DoNotVerify);
 
     public static IReadOnlyList<ListSource> FromClaude(string file)
     {
