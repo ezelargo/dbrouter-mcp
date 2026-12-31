@@ -1,0 +1,17 @@
+# What the guard accepts although it looks sensitive. Everything here is public and invented, or public
+# on purpose. Change this file alone in its commit, with the approval of the maintainer. It counts from
+# the next commit on. Private words are refused here too.
+
+# Invented servers and users
+value example-host
+value other-host
+value sentinel-user
+value sentinelUser
+
+# Invented passwords, used by the tests to prove that a secret never gets out
+value sentinel
+value sentinel-pass
+value sentinelPass
+
+# Public identity of the maintainer
+identity ezelargo@gmail.com
