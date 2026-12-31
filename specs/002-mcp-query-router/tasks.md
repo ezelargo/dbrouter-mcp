@@ -166,6 +166,11 @@ Task: "Write SQL Server error mapping tests in tests/DbRouter.Providers.SqlServe
   `src/DbRouter.Cli/Mcp/CallNotice.cs`, with `--show-sql` and `--show-sql-chars`, and remove
   `dbrouter announce` (requested by the maintainer on 2026-12-31: everything in one configuration)
 
+- [x] T039 Bring back `dbrouter announce` as a hook without options of its own, to keep the notice on
+  the screen when the call ends: it follows the `--show-sql` arguments of the server that is called, read
+  from the configuration of the agent in `src/DbRouter.Cli/Mcp/AgentFiles.cs` (requested by the
+  maintainer on 2026-12-31)
+
 ## Notes
 
 - Tests use generic names (`companyA`, `clientA_dev`) and the Docker test server only; never a

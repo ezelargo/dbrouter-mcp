@@ -25,24 +25,21 @@ internal static class ServeCommand
         var maxConcurrency = Number("--max-concurrency", "Tool calls running at the same time.", QueryOptions.MaxConcurrencyLimit);
         var logSql = Switch("--log-sql", "Write the SQL text to the log. It can hold private data.");
 
-        var showSql = new Option<ShowSql>("--show-sql")
+        var showSql = new Option<ShowSql>(CallNotice.SqlOption)
         {
-            Description = "How much of the query the terminal shows while it runs: none, short (its beginning) or full.",
+            Description = "How much of the query the terminal shows: none, short (its beginning) or full.",
             DefaultValueFactory = _ => ShowSql.None,
             CustomParser = result =>
             {
-                switch (result.Tokens[0].Value.ToLowerInvariant())
+                if (!CallNotice.TryParse(result.Tokens[0].Value, out var show))
                 {
-                    case "none": return ShowSql.None;
-                    case "short": return ShowSql.Short;
-                    case "full": return ShowSql.Full;
-                    default:
-                        result.AddError("--show-sql must be none, short or full.");
-                        return ShowSql.None;
+                    result.AddError($"{CallNotice.SqlOption} must be none, short or full.");
                 }
+
+                return show;
             },
         };
-        var showSqlChars = Number("--show-sql-chars", "Characters shown with --show-sql short.", CallNotice.CharsLimit);
+        var showSqlChars = Number(CallNotice.CharsOption, "Characters shown with --show-sql short.", CallNotice.CharsLimit);
 
         var command = new Command("serve", "Run the MCP server for one profile. The agent starts it; it is not for typing.")
         {

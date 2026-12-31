@@ -94,3 +94,12 @@ that is not a valid connection name. Control characters are removed.
 - `--show-sql none|short|full` (default `none`): with `short`, `▶ clientA_dev · SELECT ...` in one line;
   with `full`, the query below the connection, up to 5,000 characters.
 - `--show-sql-chars` (default 80, from 10 to 5,000): characters shown with `short`.
+
+### After the call ends
+
+Agents remove the progress message when the call ends. `dbrouter announce [--agent claude|codex]`
+(default `claude`) is a `PreToolUse` hook that leaves the same text on the screen: it reads the call from
+standard input and answers `{"systemMessage": "..."}`. It takes `--show-sql` and `--show-sql-chars` from
+the arguments of the called server, in `.mcp.json` and `~/.claude.json` (`CLAUDE_CONFIG_DIR`) or
+`~/.codex/config.toml` (`CODEX_HOME`); if it cannot find them, it shows only the connection. It writes no
+file and reads no store. An error gives exit code 1, never 2, which would stop the call.

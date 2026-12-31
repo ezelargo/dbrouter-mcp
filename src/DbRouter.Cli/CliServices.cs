@@ -23,6 +23,12 @@ public sealed class CliServices
     /// <summary>Runs the MCP server until the agent closes it.</summary>
     public Func<CliServices, ServerSettings, CancellationToken, Task<int>> Serve { get; init; } = McpServerHost.RunAsync;
 
+    /// <summary>Opens standard input for the command that reads it whole.</summary>
+    public Func<Stream> OpenInput { get; init; } = System.Console.OpenStandardInput;
+
+    /// <summary>Where the agents keep the arguments of each server.</summary>
+    public AgentFiles AgentFiles { get; init; } = AgentFiles.Default();
+
     /// <summary>Whether the operating system has the Windows store.</summary>
     public required bool IsWindows { get; init; }
 

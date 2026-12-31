@@ -1,3 +1,4 @@
+using System.Globalization;
 using DbRouter.Core.Names;
 using DbRouter.Core.Queries;
 using ModelContextProtocol;
@@ -20,6 +21,9 @@ public sealed record CallNotice
 {
     public static readonly Limit CharsLimit = new(80, 10, 5_000);
 
+    internal const string SqlOption = "--show-sql";
+    internal const string CharsOption = "--show-sql-chars";
+
     /// <summary>The most that is shown of a full query.</summary>
     private const int FullChars = 5_000;
 
@@ -27,6 +31,47 @@ public sealed record CallNotice
 
     /// <summary>Characters of the query shown with <see cref="ShowSql.Short"/>.</summary>
     public int Chars { get; init; } = CharsLimit.Default;
+
+    /// <summary>Reads it from the arguments of <c>serve</c>. What is missing or wrong takes its default.</summary>
+    public static CallNotice FromArguments(IReadOnlyList<string> arguments)
+    {
+        return new CallNotice
+        {
+            Sql = Value(SqlOption) is { } sql && TryParse(sql, out var show) ? show : ShowSql.None,
+            Chars = int.TryParse(Value(CharsOption), NumberStyles.None, CultureInfo.InvariantCulture, out var chars)
+                && CharsLimit.Accepts(chars) ? chars : CharsLimit.Default,
+        };
+
+        string? Value(string option)
+        {
+            for (var i = 0; i < arguments.Count; i++)
+            {
+                if (arguments[i] == option)
+                {
+                    return i + 1 < arguments.Count ? arguments[i + 1] : null;
+                }
+
+                if (arguments[i].StartsWith(option + "=", StringComparison.Ordinal))
+                {
+                    return arguments[i][(option.Length + 1)..];
+                }
+            }
+
+            return null;
+        }
+    }
+
+    internal static bool TryParse(string text, out ShowSql show)
+    {
+        (var known, show) = text.ToLowerInvariant() switch
+        {
+            "none" => (true, ShowSql.None),
+            "short" => (true, ShowSql.Short),
+            "full" => (true, ShowSql.Full),
+            _ => (false, ShowSql.None),
+        };
+        return known;
+    }
 
     /// <param name="progress">Does nothing if the agent did not ask for progress.</param>
     public void Announce(IProgress<ProgressNotificationValue>? progress, string connection, string? sql = null)

@@ -26,6 +26,7 @@ public static class CliApp
             },
             PurgeCommand.Build(services),
             ServeCommand.Build(services),
+            AnnounceCommand.Build(services),
             WindowCommand.Build(services),
         };
 
@@ -44,7 +45,9 @@ public static class CliApp
             }
 
             console.Error.WriteLine("Use --help to see the options.");
-            return ExitCodes.InvalidUsage;
+
+            // For the agents, exit code 2 of a hook means that the call must not run.
+            return result.CommandResult.Command.Name == AnnounceCommand.Name ? ExitCodes.Failed : ExitCodes.InvalidUsage;
         }
 
         try

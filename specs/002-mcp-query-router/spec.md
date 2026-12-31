@@ -201,8 +201,9 @@ connections and refuses the other's names.
   `prod`). With the switch on, no connection of that instance can run a change; `list_connections`
   MUST show every connection as read-only. Without it, each connection's own flag applies.
 - **FR-025**: The developer MUST be able to see the connection of each call in the terminal of Claude
-  Code, without opening its details, while the call runs, and, if they choose so in the configuration
-  of the instance, the query: nothing, its beginning or all of it (default nothing).
+  Code and Codex, without opening its details, while the call runs and, with a hook, after it ends. If
+  they choose so in the configuration of the instance, also the query: nothing, its beginning or all
+  of it (default nothing).
 
 ### Key Entities
 
