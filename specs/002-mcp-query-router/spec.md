@@ -200,6 +200,9 @@ connections and refuses the other's names.
   by that instance read-only, whatever its own flag says (for example on the instance that serves
   `prod`). With the switch on, no connection of that instance can run a change; `list_connections`
   MUST show every connection as read-only. Without it, each connection's own flag applies.
+- **FR-025**: The developer MUST be able to see the connection of each call in the terminal of Claude
+  Code and Codex, without opening its details. It only informs: it cannot stop or change a call, and
+  it never shows the SQL or a secret.
 
 ### Key Entities
 

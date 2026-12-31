@@ -158,6 +158,10 @@ Task: "Write SQL Server error mapping tests in tests/DbRouter.Providers.SqlServe
   `src/DbRouter.Providers.SqlServer/`; not when it was still connecting or waiting for a turn
   (requested by the maintainer on 2026-12-31: an agent took a heavy query for a broken connection)
 
+- [x] T037 Add `dbrouter announce` in `src/DbRouter.Cli/Commands/AnnounceCommand.cs`, a hook for Claude
+  Code and Codex that shows the connection of each call, with tests, contract and README (FR-025,
+  requested by the maintainer on 2026-12-31: the terminal shows only the name of the MCP server)
+
 ## Notes
 
 - Tests use generic names (`companyA`, `clientA_dev`) and the Docker test server only; never a

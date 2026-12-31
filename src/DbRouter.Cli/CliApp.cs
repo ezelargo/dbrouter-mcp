@@ -26,6 +26,7 @@ public static class CliApp
             },
             PurgeCommand.Build(services),
             ServeCommand.Build(services),
+            AnnounceCommand.Build(services),
             WindowCommand.Build(services),
         };
 

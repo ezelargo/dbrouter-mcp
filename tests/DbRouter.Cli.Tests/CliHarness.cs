@@ -19,6 +19,9 @@ internal sealed class CliHarness
 
     public Func<AwsStoreOptions, IConnectionSource>? AwsSource { get; set; }
 
+    /// <summary>What a command that reads standard input finds there.</summary>
+    public string Input { get; init; } = "";
+
     /// <summary>What <c>serve</c> was asked to run; the server itself is not started.</summary>
     public ServerSettings? Served { get; private set; }
 
@@ -34,6 +37,7 @@ internal sealed class CliHarness
                 Store = Store,
                 Validators = [new SqlServerConnectionStringValidator()],
                 IsWindows = IsWindows,
+                OpenInput = () => new MemoryStream(System.Text.Encoding.UTF8.GetBytes(Input)),
                 AwsSource = options => AwsSource?.Invoke(options) ?? throw new InvalidOperationException("No AWS in this test."),
                 Serve = (_, settings, _) =>
                 {

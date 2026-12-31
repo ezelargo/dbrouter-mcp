@@ -63,6 +63,25 @@ Codex asks for permission before each query unless the instance is `--read-only`
 
 The agent then has four tools: `list_connections`, `execute_sql`, `list_schemas` and `list_tables`. Connections you add or remove are seen without a restart.
 
+#### See the connection of each call
+
+The terminal shows only the name of the MCP server. To also see the connection, as in `▶ clientA_dev`, add this hook. It assumes that your servers are named `dbrouter-...`. In `~/.claude/settings.json` for Claude Code, or `~/.codex/hooks.json` for Codex:
+
+```json
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__dbrouter-.*__.*",
+        "hooks": [{ "type": "command", "command": "C:/path/to/dbrouter.exe announce", "timeout": 10 }]
+      }
+    ]
+  }
+}
+```
+
+If the file already has hooks, add only the new element to its `PreToolUse` list. Codex asks you to approve the hook first, with `/hooks`.
+
 #### Manage connections by asking the agent
 
 Add `--manage` to one instance, for example the development one, and the agent also gets `add_connection` and `remove_connection`. Ask for what you need, for example "add clientA's development database". A window opens on your computer with what is going to change. You paste the connection string there and confirm; the agent never sees it and only learns whether it was saved.

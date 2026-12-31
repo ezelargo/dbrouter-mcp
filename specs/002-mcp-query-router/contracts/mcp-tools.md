@@ -83,3 +83,9 @@ Codex (`~/.codex/config.toml`):
 command = "dbrouter"
 args = ["serve", "--store", "windows", "--profile", "companyA"]
 ```
+
+## Showing the connection of each call
+
+`dbrouter announce` is a `PreToolUse` hook for both agents. It reads the call from standard input and
+answers `{"systemMessage":"▶ clientA_dev"}`. It answers nothing when the call has no valid connection
+name, reads no store, never shows the SQL, and always ends with exit code 0, so it cannot stop a call.
