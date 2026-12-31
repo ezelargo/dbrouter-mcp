@@ -171,6 +171,11 @@ Task: "Write SQL Server error mapping tests in tests/DbRouter.Providers.SqlServe
   from the configuration of the agent in `src/DbRouter.Cli/Mcp/AgentFiles.cs` (requested by the
   maintainer on 2026-12-31)
 
+- [x] T040 Test FR-025 in `tests/DbRouter.Cli.Tests/AnnounceCommandTests.cs`, then fix server
+  selection, Codex argument parsing and project conflicts in `src/DbRouter.Cli/Mcp/AgentFiles.cs`
+  and interactive failure in `src/DbRouter.Cli/Commands/AnnounceCommand.cs`. Document unmasked
+  SQL and hook behavior in `README.md` and `contracts/mcp-tools.md`.
+
 ## Notes
 
 - Tests use generic names (`companyA`, `clientA_dev`) and the Docker test server only; never a

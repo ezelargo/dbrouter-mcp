@@ -39,14 +39,14 @@ internal static class AnnounceCommand
         if (services.Console.IsInteractive)
         {
             services.Console.Error.WriteLine("This command is a hook: the agent runs it. See the README to set it up.");
-            return ExitCodes.InvalidUsage;
+            return ExitCodes.Failed;
         }
 
         await using var input = services.OpenInput();
         if (await ReadCallAsync(input, cancellationToken) is { } call)
         {
             var arguments = isCodex
-                ? services.AgentFiles.CodexArguments(call.Server)
+                ? services.AgentFiles.CodexArguments(call.Server, call.Folder)
                 : services.AgentFiles.ClaudeArguments(call.Server, call.Folder);
             if (CallNotice.FromArguments(arguments).Text(call.Connection, call.Sql) is { } text)
             {

@@ -200,10 +200,14 @@ connections and refuses the other's names.
   by that instance read-only, whatever its own flag says (for example on the instance that serves
   `prod`). With the switch on, no connection of that instance can run a change; `list_connections`
   MUST show every connection as read-only. Without it, each connection's own flag applies.
-- **FR-025**: The developer MUST be able to see the connection of each call in the terminal of Claude
-  Code and Codex, without opening its details, while the call runs and, with a hook, after it ends. If
-  they choose so in the configuration of the instance, also the query: nothing, its beginning or all
-  of it (default nothing).
+- **FR-025**: Each call MUST announce its connection through progress and, when installed,
+  a pre-call notice in Claude Code or Codex. The agent controls visibility and retention.
+  Only the called server's arguments may opt into showing SQL. Default to connection only.
+  Show the requested prefix or full query without masking literals, even before validation.
+  Ignore comments and unrelated settings. Prefer an exact server name. If the match or
+  effective settings are uncertain, including conflicting project and personal settings,
+  show only the connection. The hook MUST never block a call or return exit code 2,
+  even when invoked interactively.
 
 ### Key Entities
 

@@ -94,12 +94,23 @@ that is not a valid connection name. Control characters are removed.
 - `--show-sql none|short|full` (default `none`): with `short`, `▶ clientA_dev · SELECT ...` in one line;
   with `full`, the query below the connection, up to 5,000 characters.
 - `--show-sql-chars` (default 80, from 10 to 5,000): characters shown with `short`.
+- Both modes can display SQL before validation. Formatting, control character removal and
+  truncation do not mask secrets in the displayed text.
 
 ### After the call ends
 
 Agents remove the progress message when the call ends. `dbrouter announce [--agent claude|codex]`
 (default `claude`) is a `PreToolUse` hook that leaves the same text on the screen: it reads the call from
 standard input and answers `{"systemMessage": "..."}`. It takes `--show-sql` and `--show-sql-chars` from
-the arguments of the called server, in `.mcp.json` and `~/.claude.json` (`CLAUDE_CONFIG_DIR`) or
-`~/.codex/config.toml` (`CODEX_HOME`); if it cannot find them, it shows only the connection. It writes no
-file and reads no store. An error gives exit code 1, never 2, which would stop the call.
+the called server's `args` only. An exact server name wins. Otherwise a single match with
+`-` and `_` treated alike is accepted. Missing or ambiguous matches show only the connection.
+
+- Claude Code checks local settings in `~/.claude.json` (`CLAUDE_CONFIG_DIR`), then project
+  `.mcp.json` files, then user settings. The first matching scope wins.
+- Codex reads string arguments from `~/.codex/config.toml` (`CODEX_HOME`). Comments, `command`,
+  `env` and other keys cannot enable SQL. If a `.codex/config.toml` in the hook's working
+  directory or any parent defines the same server with a different notice mode or character
+  limit, the hook shows only the connection.
+
+The hook writes no file and reads no store. Invalid call input produces no notice. Interactive
+invocation and invalid options return 1. The hook never returns 2, which would stop the call.

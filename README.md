@@ -65,7 +65,9 @@ The agent then has four tools: `list_connections`, `execute_sql`, `list_schemas`
 
 #### See the connection of each call
 
-While a call runs, Claude Code shows its connection below the name of the MCP server, as in `▶ clientA_dev`. Add `--show-sql short` to the arguments of `serve` to also see the beginning of the query, or `--show-sql full` to see all of it. The text goes away when the call ends.
+While a call runs, Claude Code shows its connection below the name of the MCP server, as in `▶ clientA_dev`. Add `--show-sql short` to the arguments of `serve` to also see the beginning of the query, or `--show-sql full` to see up to 5,000 characters. The text goes away when the call ends.
+
+**Warning**: Both `short` and `full` display SQL without redaction, even before validation. Any password, token or other secret in the displayed text appears as written in the terminal and may remain visible through the hook. Keep the default `none` to show only the connection.
 
 To keep it on the screen, add this hook once. It follows the `--show-sql` of each server, so there is nothing else to set in it. It assumes that your servers are named `dbrouter-...`. In `~/.claude/settings.json` for Claude Code:
 

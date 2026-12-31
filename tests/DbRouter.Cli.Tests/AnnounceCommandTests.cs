@@ -90,6 +90,77 @@ public sealed class AnnounceCommandTests : IDisposable
     }
 
     [Fact]
+    public async Task Only_args_strings_can_enable_sql()
+    {
+        var config = """
+            [mcp_servers.'dbrouter-a']
+            # args = ["--show-sql", "full"]
+            command = '--show-sql=full'
+            env = { X = "--show-sql=full" }
+            other = ["--show-sql", "full"]
+            args = [
+              'serve', "a#]", # "--show-sql=full"
+              'b]#',
+            ]
+            """;
+        await File.WriteAllTextAsync(Files.CodexFile, config.ReplaceLineEndings("\r\n"), TestContext.Current.CancellationToken);
+        Assert.Equal(["serve", "a#]", "b]#"], Files.CodexArguments("dbrouter-a"));
+        Assert.Equal("▶ a_dev", await MessageAsync(Call(), "--agent codex"));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("--agent codex")]
+    public async Task Exact_names_win_and_ambiguous_aliases_hide_sql(string options)
+    {
+        var token = TestContext.Current.CancellationToken;
+        await File.WriteAllTextAsync(Files.ClaudeFile, """
+            {"mcpServers":{"dbrouter-a":{"args":["--show-sql=full"]},"dbrouter_a":{"args":[]},
+            "dbrouter-a-b":{"args":["--show-sql=full"]},"dbrouter_a-b":{"args":[]}}}
+            """, token);
+        await File.WriteAllTextAsync(Files.CodexFile, """
+            [mcp_servers.dbrouter-a]
+            args = ['--show-sql=full']
+            [mcp_servers.dbrouter_a]
+            args = []
+            [mcp_servers.dbrouter-a-b]
+            args = ['--show-sql=full']
+            [mcp_servers.dbrouter_a-b]
+            args = []
+            """, token);
+        Assert.Equal("▶ a_dev", await MessageAsync(Call("dbrouter_a"), options));
+        Assert.Equal("▶ a_dev", await MessageAsync(Call("dbrouter_a_b"), options));
+        Assert.StartsWith("▶ a_dev\n", await MessageAsync(Call(), options), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("none", false)]
+    [InlineData("short", true)]
+    public async Task Codex_checks_parent_notice_settings(string mode, bool agrees)
+    {
+        var token = TestContext.Current.CancellationToken;
+        var project = Directory.CreateDirectory(Path.Combine(_folder, ".codex"));
+        var child = Directory.CreateDirectory(Path.Combine(_folder, "src"));
+        await File.WriteAllTextAsync(Files.CodexFile, "[mcp_servers.dbrouter-a]\nargs=['--show-sql=short']", token);
+        await File.WriteAllTextAsync(Path.Combine(project.FullName, "config.toml"),
+            $"[mcp_servers.dbrouter-a]\nargs=['serve','--show-sql','{mode}']", token);
+        foreach (var cwd in new[] { _folder, child.FullName })
+        {
+            Assert.Equal(agrees ? "▶ a_dev · SELECT 'ñ' FROM t" : "▶ a_dev",
+                await MessageAsync(Call(cwd: cwd), "--agent codex"));
+        }
+    }
+
+    [Theory]
+    [InlineData("short")]
+    [InlineData("full")]
+    public async Task Explicit_sql_display_preserves_literals(string mode)
+    {
+        await File.WriteAllTextAsync(Files.ClaudeFile, Servers("dbrouter-a", "--show-sql", mode), TestContext.Current.CancellationToken);
+        Assert.Contains("'sentinel'", await MessageAsync(Call().Replace("SELECT", "SELECT 'sentinel',", StringComparison.Ordinal)), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public async Task The_nearest_configuration_of_claude_wins()
     {
         var token = TestContext.Current.CancellationToken;
@@ -146,7 +217,7 @@ public sealed class AnnounceCommandTests : IDisposable
     public async Task Explains_itself_in_a_terminal()
     {
         var cli = new CliHarness();
-        Assert.Equal(ExitCodes.InvalidUsage, await cli.RunAsync("announce"));
+        Assert.Equal(ExitCodes.Failed, await cli.RunAsync("announce"));
         Assert.Contains("hook", cli.Console.ErrorText, StringComparison.Ordinal);
     }
 
