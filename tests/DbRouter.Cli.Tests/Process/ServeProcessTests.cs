@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using DbRouter.Core.Names;
 using DbRouter.Stores.WindowsCredentialManager;
+using ModelContextProtocol;
 using ModelContextProtocol.Client;
 using ModelContextProtocol.Protocol;
 
@@ -94,6 +95,22 @@ public sealed class ServeProcessTests : IAsyncLifetime
         Assert.Equal(before, await SnapshotAsync());
     }
 
+    [Theory]
+    [InlineData("none", "▶ a_dev")]
+    [InlineData("short", "▶ a_dev · SELECT 'ñ' FROM t")]
+    [InlineData("full", "▶ a_dev\nSELECT 'ñ'\nFROM t")]
+    public async Task The_agent_receives_the_notice_of_each_call(string show, string message)
+    {
+        await using var client = await StartAsync(_companyA, "--show-sql", show);
+        var notice = new Notice();
+        await client.CallToolAsync(
+            "execute_sql",
+            new Dictionary<string, object?> { ["connection"] = "a_dev", ["sql"] = "SELECT 'ñ'\nFROM t" },
+            notice,
+            cancellationToken: Token);
+        Assert.Equal(message, await notice.Message.Task.WaitAsync(TimeSpan.FromSeconds(10), Token));
+    }
+
     [Fact]
     public async Task Instances_side_by_side_see_only_their_own_connections()
     {
@@ -180,6 +197,13 @@ public sealed class ServeProcessTests : IAsyncLifetime
         Assert.Contains("outcome=Unreachable sql=SELECT 1", await errors, StringComparison.Ordinal);
         Assert.DoesNotContain("sentinel", string.Concat(lines) + await errors, StringComparison.Ordinal);
         Assert.InRange(ready, TimeSpan.Zero, TimeSpan.FromSeconds(2));
+    }
+
+    private sealed class Notice : IProgress<ProgressNotificationValue>
+    {
+        public TaskCompletionSource<string?> Message { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public void Report(ProgressNotificationValue value) => Message.TrySetResult(value.Message);
     }
 
     private static IEnumerable<string> NamesIn(string table) => table.Split('\n').Skip(1).Select(line => line.Split(' ')[0]);
