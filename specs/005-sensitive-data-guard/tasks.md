@@ -39,4 +39,4 @@
 - [x] T010 Approve the examples and the public identity in `tools/DbRouter.Guard/approved.txt`, and check the
   whole history (SC-002)
 - [x] T011 Measure a normal commit (SC-003), activate it in the maintainer's copy and build their private list
-- [ ] T012 Show the maintainer how it refuses invented values, before publishing
+- [x] T012 Show the maintainer how it refuses invented values, before publishing
